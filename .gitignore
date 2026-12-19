@@ -1,0 +1,13 @@
+.env
+.env.local
+.env.*
+!.env.example
+profile.json
+data/
+dist/
+drafts/
+reports/
+__pycache__/
+*.pyc
+*.db
+web/index.min.html

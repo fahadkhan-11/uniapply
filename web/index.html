@@ -1,0 +1,3800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIAPPLY° — Explore Global Scholarships, Professors, Remote Jobs &amp; Tasks</title>
+<style>
+  :root {
+    --cobalt-deep: #041b59;
+    --cobalt-mid: #0a3c9e;
+    --cobalt-bright: #1e88e5;
+    --azure-glow: #38b6ff;
+    --crimson: #f42c5c;
+    --crimson-hover: #ff1e56;
+    --crimson-glow: rgba(244, 44, 92, 0.45);
+    --glass: rgba(6, 25, 76, 0.68);
+    --glass-strong: rgba(5, 21, 65, 0.86);
+    --glass-light: rgba(255, 255, 255, 0.09);
+    --border: rgba(255, 255, 255, 0.16);
+    --border-bright: rgba(255, 255, 255, 0.34);
+    --text: #ffffff;
+    --muted: rgba(226, 238, 255, 0.72);
+    --green: #34d399;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Montserrat", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 52% 42%, #299cf0 0%, #1057c4 36%, #072c82 70%, #041952 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  /* Subtle full-screen atmospheric starfield canvas */
+  #starCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+  }
+
+  /* App Shell */
+  .shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Slim Left Vertical Glass Rail (Travelo signature) */
+  .left-rail {
+    width: 72px;
+    background: rgba(3, 18, 62, 0.52);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .left-rail:hover {
+    width: 224px;
+    align-items: stretch;
+    padding: 20px 12px;
+    background: rgba(4, 20, 68, 0.88);
+    box-shadow: 12px 0 40px rgba(0, 10, 40, 0.45);
+  }
+
+  .rail-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    padding: 6px;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .left-rail:hover .rail-brand { justify-content: flex-start; padding-left: 8px; }
+  .orbit-mark {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #7dd3fc 45%, #1d4ed8 100%);
+    box-shadow: 0 0 18px rgba(56, 182, 255, 0.6);
+    position: relative;
+  }
+  .orbit-mark::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--crimson);
+    top: -1px;
+    right: -1px;
+    box-shadow: 0 0 10px var(--crimson);
+  }
+  .brand-word {
+    display: none;
+    font-weight: 800;
+    font-size: 0.98rem;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+  .brand-word span { color: var(--crimson); }
+  .left-rail:hover .brand-word { display: inline; }
+
+  .rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+  .nav-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, 0.65);
+    padding: 11px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .left-rail:hover .nav-btn { justify-content: flex-start; padding: 11px 13px; }
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+  .nav-btn.active {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #fff;
+  }
+  .nav-btn .dot-ind {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+  }
+  .nav-btn.active .dot-ind {
+    background: var(--crimson);
+    box-shadow: 0 0 10px var(--crimson);
+    transform: scale(1.3);
+  }
+  .nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.9; }
+  .nav-label { display: none; flex: 1; text-align: left; }
+  .nav-badge {
+    display: none;
+    font-size: 0.7rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(244, 44, 92, 0.25);
+    border: 1px solid rgba(244, 44, 92, 0.55);
+    color: #fff;
+  }
+  .left-rail:hover .nav-label,
+  .left-rail:hover .nav-badge { display: inline-block; }
+
+  .rail-foot {
+    margin-top: auto;
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .rail-foot .live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .rail-foot-text { display: none; margin-left: 6px; }
+  .left-rail:hover .rail-foot-text { display: inline; }
+
+  /* Content Column */
+  .content-wrap {
+    margin-left: 72px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: calc(100% - 72px);
+  }
+
+  /* Minimal Top Header (Travelo style) */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 38px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: linear-gradient(180deg, rgba(4, 24, 82, 0.72) 0%, rgba(4, 24, 82, 0) 100%);
+    backdrop-filter: blur(8px);
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    font-size: 1.05rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .topbar-logo sup {
+    color: var(--crimson);
+    font-size: 0.78rem;
+    margin-left: -4px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .top-link {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.86);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 6px 2px;
+    transition: color 0.15s ease;
+  }
+  .top-link:hover { color: #fff; text-shadow: 0 0 12px rgba(255, 255, 255, 0.5); }
+  .top-link.cta {
+    background: var(--crimson);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px var(--crimson-glow);
+  }
+  .top-link.cta:hover { background: var(--crimson-hover); transform: translateY(-1px); }
+
+  /* Main Container */
+  .main {
+    flex: 1;
+    padding: 8px 38px 72px;
+    max-width: 1380px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .view { display: none; }
+  .view.active { display: block; animation: viewReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes viewReveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Busy Banner */
+  .busy-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: rgba(5, 24, 74, 0.88);
+    border: 1px solid rgba(56, 182, 255, 0.55);
+    box-shadow: 0 10px 30px rgba(0, 12, 48, 0.45);
+    color: #fff;
+    padding: 13px 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    font-size: 0.9rem;
+    backdrop-filter: blur(14px);
+  }
+  .busy-bar.show { display: flex; }
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.25);
+    border-top-color: var(--crimson);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* =========================================================
+     HERO GLOBE STAGE (Exact Travelo Interactive Choreography)
+     ========================================================= */
+  .globe-stage {
+    position: relative;
+    min-height: 520px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    align-items: center;
+    gap: 20px;
+    padding: 8px 0 34px;
+  }
+  .globe-theater {
+    position: relative;
+    height: 460px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    padding-bottom: 36px;
+  }
+  /* World Mode: "EXPLORE YOUR" + "W"  [3D GLOBE AS 'O']  "RLD" — 100% legible, zero clipping */
+  .world-lockup {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    z-index: 2;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  .world-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-right: -28px;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.35s ease, transform 0.45s ease;
+  }
+  .world-right {
+    margin-left: -26px;
+    z-index: 1;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 0.35s ease, transform 0.45s ease;
+  }
+  .hero-eyebrow {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .hero-letter {
+    font-size: clamp(4.6rem, 9.2vw, 7.8rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 0.88;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 12px 38px rgba(3, 20, 75, 0.45);
+  }
+  /* Focused Region Overlay Title (like CHINA over globe in frame 00:06) */
+  .region-overlay-title {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    user-select: none;
+    z-index: 4;
+    opacity: 0;
+    transform: translateX(-30px) scale(0.92);
+    transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .region-overlay-title .hero-giant {
+    font-size: clamp(3rem, 5.8vw, 4.9rem);
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 10px 36px rgba(2, 14, 52, 0.78);
+  }
+  .globe-canvas-wrap {
+    position: relative;
+    z-index: 3;
+    width: 340px;
+    height: 340px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .globe-canvas-wrap:active { cursor: grabbing; }
+  .globe-stage.focused .world-left,
+  .globe-stage.focused .world-right {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  .globe-stage.focused .world-lockup {
+    transform: translateX(-48px);
+  }
+  .globe-stage.focused .region-overlay-title {
+    opacity: 1;
+    transform: translateX(-48px) scale(1);
+  }
+  #globeCanvas {
+    width: 340px;
+    height: 340px;
+    filter: drop-shadow(0 22px 46px rgba(2, 16, 62, 0.55));
+  }
+  .globe-hint {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Right Vertical Timeline Rail (Travelo Great Wall / Zhangjiajie Style) */
+  .timeline-rail {
+    position: relative;
+    z-index: 5;
+    padding-right: 18px;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .tl-item {
+    position: relative;
+    text-align: right;
+    cursor: pointer;
+    padding: 4px 8px 4px 0;
+    transition: all 0.22s ease;
+  }
+  .tl-item::after {
+    content: "";
+    position: absolute;
+    right: -23px;
+    top: 12px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4);
+    border: 2px solid transparent;
+    transition: all 0.22s ease;
+  }
+  .tl-item.active::after {
+    background: #fff;
+    border-color: var(--crimson);
+    box-shadow: 0 0 14px var(--crimson);
+    transform: scale(1.35);
+  }
+  .tl-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    transition: all 0.2s ease;
+  }
+  .tl-item:hover .tl-title,
+  .tl-item.active .tl-title {
+    color: #fff;
+    font-size: 0.88rem;
+  }
+  .tl-preview {
+    display: none;
+    margin-top: 10px;
+    background: linear-gradient(135deg, rgba(6, 26, 80, 0.9), rgba(20, 92, 198, 0.78));
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: left;
+    box-shadow: 0 18px 40px rgba(2, 14, 52, 0.5);
+    position: relative;
+    overflow: hidden;
+    animation: fadeSlide 0.25s ease;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .tl-item.active .tl-preview { display: block; }
+  .tl-preview p {
+    margin: 0 0 10px;
+    font-size: 0.8rem;
+    color: rgba(235, 245, 255, 0.88);
+    line-height: 1.45;
+  }
+  .tl-stats {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: #7dd3fc;
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+  .btn-explore-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--crimson);
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px var(--crimson-glow);
+  }
+  .btn-explore-tag:hover { background: var(--crimson-hover); }
+
+  /* =========================================================
+     SIGNATURE CRISP WHITE FLOATING SEARCH BAR (Frames 00:15-19)
+     ========================================================= */
+  .floating-search {
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr auto;
+    align-items: stretch;
+    box-shadow: 0 22px 55px rgba(2, 16, 60, 0.48);
+    overflow: hidden;
+    margin-bottom: 26px;
+  }
+  .fs-col {
+    padding: 13px 18px;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .fs-col:last-of-type { border-right: none; }
+  .fs-col label {
+    font-size: 0.67rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #64748b;
+    margin-bottom: 3px;
+  }
+  .fs-col input,
+  .fs-col select {
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 0.93rem;
+    font-weight: 600;
+    padding: 2px 0;
+    width: 100%;
+  }
+  .fs-col input:focus,
+  .fs-col select:focus { outline: none; }
+  .fs-col input::placeholder { color: #94a3b8; font-weight: 500; }
+  .fs-submit {
+    background: var(--crimson);
+    color: #fff;
+    border: none;
+    min-width: 68px;
+    padding: 0 26px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease;
+  }
+  .fs-submit:hover { background: var(--crimson-hover); }
+
+  /* KPI Strip & Cards */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .kpi:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-bright);
+    background: rgba(9, 36, 108, 0.78);
+  }
+  .kpi .lbl {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .kpi .num {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-top: 4px;
+    color: #fff;
+  }
+  .kpi .num span { color: var(--crimson); font-size: 1rem; margin-left: 4px; }
+
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .step-card {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .step-card:hover { border-color: #fff; transform: translateY(-2px); }
+  .step-card.done { border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 82, 85, 0.42); }
+  .step-num { font-size: 0.69rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7dd3fc; }
+  .step-card.done .step-num { color: var(--green); }
+  .step-card h4 { margin: 5px 0 4px; font-size: 0.96rem; }
+  .step-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+
+  /* Inner Views Header & Glass Panels */
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .page-head .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 4px;
+  }
+  .page-head h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+  .panel {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    text-decoration: none;
+    transition: all 0.16s ease;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--crimson);
+    color: #fff;
+    box-shadow: 0 8px 22px var(--crimson-glow);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--crimson-hover); transform: translateY(-1px); }
+  .btn-green {
+    background: #10b981;
+    color: #032217;
+  }
+  .btn-green:hover:not(:disabled) { background: #34d399; }
+  .btn-white {
+    background: #ffffff;
+    color: #072266;
+  }
+  .btn-white:hover:not(:disabled) { background: #e0f2fe; }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.18); border-color: #fff; }
+  .btn-sm { padding: 7px 13px; font-size: 0.74rem; border-radius: 6px; }
+
+  /* Inputs & Filter Pills */
+  .input, textarea, select {
+    width: 100%;
+    background: rgba(4, 18, 56, 0.72);
+    color: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+  .input:focus, textarea:focus, select:focus { outline: none; border-color: #7dd3fc; }
+  .input::placeholder, textarea::placeholder { color: rgba(203, 224, 255, 0.52); }
+  select option { background: #072166; color: #fff; }
+
+  .frow { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 10px; }
+  .flbl { font-size: 0.7rem; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.12em; margin-right: 4px; font-weight: 700; }
+  .pill {
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.16); }
+  .pill.active {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+    box-shadow: 0 4px 14px var(--crimson-glow);
+  }
+  .date-input {
+    width: auto !important;
+    min-width: 136px;
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    color-scheme: dark;
+  }
+  .date-input:focus { border-color: var(--crimson) !important; }
+
+  /* Opportunity Cards */
+  .list { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    transition: all 0.18s ease;
+  }
+  .card:hover {
+    border-color: var(--border-bright);
+    background: rgba(8, 32, 96, 0.8);
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 9px; }
+  .b { font-size: 0.71rem; font-weight: 700; letter-spacing: 0.05em; padding: 3px 10px; border-radius: 999px; }
+  .b-eng { background: rgba(56, 189, 248, 0.2); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
+  .b-med { background: rgba(244, 44, 92, 0.22); color: #fecdd3; border: 1px solid rgba(244, 44, 92, 0.5); }
+  .b-bio { background: rgba(167, 139, 250, 0.22); color: #e9d5ff; border: 1px solid rgba(167, 139, 250, 0.45); }
+  .b-fund { background: rgba(52, 211, 153, 0.2); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.45); }
+  .b-deg { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.2); }
+  .b-loc { margin-left: auto; background: rgba(255, 255, 255, 0.14); color: #fff; border: 1px solid rgba(255, 255, 255, 0.26); }
+
+  .card h3 { margin: 4px 0 8px; font-size: 1.12rem; font-weight: 700; }
+  .card h3 a { color: #fff; text-decoration: none; }
+  .card h3 a:hover { color: #7dd3fc; text-decoration: underline; }
+  .desc { margin: 0 0 12px; color: rgba(226, 238, 255, 0.84); font-size: 0.9rem; }
+
+  .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; margin-bottom: 12px; }
+  .mbox {
+    background: rgba(3, 15, 50, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.83rem;
+  }
+  .mbox strong { display: block; font-size: 0.67rem; letter-spacing: 0.1em; color: #93c5fd; text-transform: uppercase; margin-bottom: 2px; }
+
+  .card-actions {
+    margin-top: 13px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
+  }
+  .status-select {
+    width: auto;
+    min-width: 145px;
+    padding: 7px 11px;
+    font-size: 0.8rem;
+    margin-left: auto;
+  }
+
+  /* Email Editor */
+  .email-studio {
+    margin-top: 12px;
+    background: rgba(3, 15, 50, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .email-studio label { display: block; font-size: 0.7rem; color: #93c5fd; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
+  .email-studio textarea { min-height: 185px; resize: vertical; line-height: 1.5; font-size: 0.87rem; margin-top: 4px; }
+
+  /* CV Banner & Modal */
+  .cv-banner {
+    background: linear-gradient(135deg, rgba(244, 44, 92, 0.18), rgba(6, 26, 84, 0.82));
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(244, 44, 92, 0.45);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 18px;
+  }
+  .cv-dropzone {
+    border: 2px dashed rgba(255, 255, 255, 0.35);
+    background: rgba(4, 18, 58, 0.55);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    margin-top: 10px;
+  }
+  .cv-dropzone:hover, .cv-dropzone.dragover {
+    border-color: var(--crimson);
+    background: rgba(244, 44, 92, 0.12);
+  }
+  .cv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .cv-chip {
+    font-size: 0.72rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.2);
+    color: #a7f3d0;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    font-weight: 700;
+  }
+
+  /* Profile & Autofill */
+  .form-section {
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .form-section h3 { margin: 0 0 14px; font-size: 0.98rem; letter-spacing: 0.08em; text-transform: uppercase; color: #93c5fd; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 13px; }
+  .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  .check-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .check-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px;
+    background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer; font-size: 0.84rem; user-select: none;
+  }
+  .check-pill input { width: auto; accent-color: var(--crimson); }
+
+  .bookmarklet-card {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(7, 30, 92, 0.82));
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+  .bookmarklet-drag {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--crimson);
+    color: #fff; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 12px 22px; border-radius: 7px; text-decoration: none; cursor: grab; font-size: 0.84rem;
+    box-shadow: 0 8px 22px var(--crimson-glow);
+  }
+  .copy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+  .copy-card {
+    background: var(--glass); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .copy-card .ck { font-size: 0.69rem; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+  .copy-card .cv { font-size: 0.87rem; word-break: break-word; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(3, 12, 42, 0.8); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: linear-gradient(150deg, #0b3494 0%, #051c5c 100%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 18px; max-width: 560px; width: 100%; padding: 26px;
+    box-shadow: 0 28px 70px rgba(0, 8, 35, 0.72);
+  }
+  .modal-box h3 { margin: 0 0 6px; font-size: 1.28rem; font-weight: 800; }
+  .modal-box p { margin: 0 0 14px; color: rgba(226, 238, 255, 0.88); font-size: 0.9rem; }
+
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 1100;
+    background: #ffffff; color: #072266;
+    border-left: 5px solid var(--crimson);
+    padding: 13px 20px; border-radius: 8px; font-size: 0.88rem; font-weight: 700;
+    box-shadow: 0 16px 40px rgba(2, 12, 48, 0.55);
+    opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .empty { text-align: center; padding: 44px 20px; color: var(--muted); background: var(--glass); border: 1px dashed var(--border); border-radius: var(--radius); }
+
+  /* Admin Portal Tables & Auth Modal */
+  .admin-table-wrap { overflow-x: auto; }
+  .admin-table {
+    width: 100%; border-collapse: collapse; font-size: 0.84rem;
+  }
+  .admin-table th, .admin-table td {
+    text-align: left; padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.12);
+    vertical-align: middle;
+  }
+  .admin-table th {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: #93c5fd;
+  }
+  .violation-row {
+    background: rgba(244, 44, 92, 0.14); border: 1px solid rgba(244, 44, 92, 0.45);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 9px; font-size: 0.84rem;
+  }
+  .activity-row {
+    background: rgba(4, 18, 56, 0.55); border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px; padding: 9px 13px; margin-bottom: 7px; font-size: 0.82rem;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+  }
+  .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .auth-tab {
+    flex: 1; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.06); color: var(--muted); font-weight: 700;
+    cursor: pointer; font-family: inherit; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.76rem;
+  }
+  .auth-tab.active { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .policy-note {
+    background: rgba(244, 44, 92, 0.16); border: 1px solid rgba(244, 44, 92, 0.45);
+    border-radius: 10px; padding: 10px 12px; font-size: 0.79rem; color: #ffe4e6; margin: 12px 0;
+  }
+  .user-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+  }
+
+  @media (max-width: 980px) {
+    .globe-stage { grid-template-columns: 1fr; }
+    .globe-stage.focused .world-lockup,
+    .globe-stage.focused .region-overlay-title { transform: none; }
+    .timeline-rail { border-right: none; padding-right: 0; border-top: 1px solid var(--border); padding-top: 16px; }
+    .tl-item { text-align: left; }
+    .tl-item::after { display: none; }
+    .floating-search { grid-template-columns: 1fr; }
+    .fs-col { border-right: none; border-bottom: 1px solid #e2e8f0; }
+    .fs-submit { padding: 14px; }
+  }
+  @media (max-width: 720px) {
+    .left-rail { display: none; }
+    .content-wrap { margin-left: 0; width: 100%; }
+    .topbar, .main { padding-left: 16px; padding-right: 16px; }
+    .globe-canvas-wrap, #globeCanvas { width: 240px; height: 240px; }
+    .world-left { margin-right: -12px; }
+    .world-right { margin-left: -12px; }
+  }
+  .match-drawer {
+    margin-top: 10px;
+    background: rgba(5, 21, 65, 0.52);
+    border: 1px solid rgba(147, 197, 253, 0.22);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  .match-drawer summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: #93c5fd;
+    list-style: none;
+  }
+  .match-drawer summary::-webkit-details-marker { display: none; }
+  .match-drawer-body { margin-top: 8px; display: grid; gap: 6px; color: rgba(235, 245, 255, 0.88); }
+  .src-health-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .src-pill { padding: 5px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.06); }
+  .src-pill.ok { border-color: rgba(52,211,153,0.5); color: #6ee7b7; }
+  .src-pill.warn { border-color: rgba(251,191,36,0.5); color: #fde68a; }
+  .src-pill.bad { border-color: rgba(244,44,92,0.5); color: #fecdd3; }
+</style>
+</head>
+<body>
+<canvas id="starCanvas"></canvas>
+
+<div class="shell">
+  <!-- LEFT VERTICAL GLASS RAIL -->
+  <aside class="left-rail">
+    <div class="rail-brand" onclick="switchView('home')">
+      <div class="orbit-mark"></div>
+      <div class="brand-word">UNIAPPLY<span>°</span></div>
+    </div>
+
+    <nav class="rail-nav">
+      <button class="nav-btn active" data-view="home" title="Explore World">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span class="nav-label">Explore World</span>
+      </button>
+      <button class="nav-btn" data-view="scholarships" title="Scholarships">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+        <span class="nav-label">Scholarships</span>
+        <span class="nav-badge" id="navSchCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="professors" title="Professors & Emails">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        <span class="nav-label">Professors</span>
+        <span class="nav-badge" id="navProfCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="grants" title="Research Grants & Fellowships">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span class="nav-label">Grants &amp; Labs</span>
+        <span class="nav-badge" id="navGrantCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="conferences" title="Worldwide Conferences & Seminars">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span class="nav-label">Conferences</span>
+        <span class="nav-badge" id="navConfCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="jobs" title="Jobs & Internships">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span class="nav-label">Remote Jobs</span>
+        <span class="nav-badge" id="navJobCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="tasks" title="Task-Based Work">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="nav-label">Task Work</span>
+        <span class="nav-badge" id="navTaskCount">0</span>
+      </button>
+      <button class="nav-btn" data-view="autofill" title="Form Auto-Filler">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span class="nav-label">Auto-Filler</span>
+      </button>
+      <button class="nav-btn" data-view="profile" title="My Profile">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+        <span class="nav-label">My Profile</span>
+      </button>
+      <button class="nav-btn" data-view="admin" id="navAdminBtn" style="display:none;" title="Admin Portal">
+        <span class="dot-ind"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/></svg>
+        <span class="nav-label">Admin Portal</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <span class="live-dot"></span>
+      <span class="rail-foot-text" id="serverTime">Online</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT COLUMN -->
+  <div class="content-wrap">
+    <header class="topbar">
+      <div class="topbar-logo" onclick="switchView('home')">
+        UNIAPPLY<sup>°</sup>
+      </div>
+      <div class="topbar-actions">
+        <button class="top-link" onclick="switchView('scholarships')">Scholarships</button>
+        <button class="top-link" onclick="switchView('jobs')">Jobs</button>
+        <button class="top-link" onclick="switchView('tasks')">Tasks</button>
+        <button class="top-link" id="topAdminLink" style="display:none;color:#fda4af;" onclick="openAdminPortal()">Admin Portal</button>
+        <span class="user-pill" id="topUserPill" style="display:none;"></span>
+        <button class="top-link" id="topAuthBtn" onclick="openAuthModal()">Sign In</button>
+        <button class="top-link" id="topLogoutBtn" style="display:none;" onclick="logoutNow()">Sign Out</button>
+        <button class="top-link cta" onclick="runFullScan()">Full Scan</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <div id="busyBar" class="busy-bar">
+        <div class="spinner"></div>
+        <span id="busyText">Working...</span>
+      </div>
+
+      <!-- =====================================================
+           VIEW 1: EXPLORE WORLD (3D GLOBE + TIMELINE + SEARCH)
+           ===================================================== -->
+      <section id="view-home" class="view active">
+        <div class="globe-stage" id="globeStage">
+          <div class="globe-theater">
+            <div class="world-lockup">
+              <div class="world-left">
+                <div class="hero-eyebrow">EXPLORE YOUR</div>
+                <div class="hero-letter">W</div>
+              </div>
+              <div class="globe-canvas-wrap" id="globeWrap">
+                <canvas id="globeCanvas" width="760" height="760"></canvas>
+              </div>
+              <div class="world-right">
+                <div class="hero-letter">RLD</div>
+              </div>
+            </div>
+            <div class="region-overlay-title">
+              <div class="hero-eyebrow" id="heroEyebrow">EXPLORE YOUR</div>
+              <div class="hero-giant" id="heroGiant">EUROPE</div>
+            </div>
+            <div class="globe-hint">Drag globe or click any destination &rarr;</div>
+          </div>
+
+          <div class="timeline-rail" id="globeTimeline"></div>
+        </div>
+
+        <!-- SIGNATURE TRAVELO WHITE FLOATING SEARCH BAR -->
+        <div class="floating-search">
+          <div class="fs-col">
+            <label>Search Anything</label>
+            <input id="heroSearchInput" placeholder="Social media manager, DAAD, robotics, medical..." onkeydown="if(event.key==='Enter')runHeroSearch()">
+          </div>
+          <div class="fs-col">
+            <label>Category</label>
+            <select id="heroSearchType">
+              <option value="jobs">Remote Jobs (35+ Sites)</option>
+              <option value="tasks">Task-Based Work &amp; Bounties</option>
+              <option value="scholarships">Engineering &amp; Medical Scholarships</option>
+              <option value="professors">Research Professors &amp; Emails</option>
+            </select>
+          </div>
+          <div class="fs-col">
+            <label>Work / Study Mode</label>
+            <select id="heroSearchMode">
+              <option value="ALL">Worldwide / All Regions</option>
+              <option value="remote">Remote Only</option>
+              <option value="Europe">Europe</option>
+              <option value="North America">North America</option>
+              <option value="Asia & Middle East">Asia &amp; Middle East</option>
+            </select>
+          </div>
+          <button class="fs-submit" onclick="runHeroSearch()" title="Explore">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            EXPLORE
+          </button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi" onclick="switchView('scholarships')"><div class="lbl">Engineering Scholarships</div><div class="num" id="kpiEng">0</div></div>
+          <div class="kpi" onclick="switchView('scholarships')"><div class="lbl">Medical Scholarships</div><div class="num" id="kpiMed">0</div></div>
+          <div class="kpi" onclick="switchView('professors')"><div class="lbl">Matched Professors</div><div class="num" id="kpiProf">0</div></div>
+          <div class="kpi" onclick="switchView('jobs')"><div class="lbl">Live Jobs (35+ Sites)</div><div class="num" id="kpiJobs">0</div></div>
+          <div class="kpi" onclick="switchView('tasks')"><div class="lbl">Task-Based Gigs</div><div class="num" id="kpiTasks">0</div></div>
+          <div class="kpi" onclick="switchView('profile')"><div class="lbl">Applied / Completed</div><div class="num" id="kpiDone">0</div></div>
+        </div>
+
+        <div class="checklist" id="checklist"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 2: SCHOLARSHIPS
+           ===================================================== -->
+      <section id="view-scholarships" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">GLOBAL EDUCATION</div>
+            <h2>Engineering &amp; Medical Scholarships</h2>
+            <p>Verified official government, university, and clinical funding portals across every continent.</p>
+          </div>
+          <button class="btn btn-primary" onclick="scanScholarshipsOnly()">Refresh Scholarships</button>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 1.8fr 1fr auto;">
+          <div class="fs-col">
+            <label>Filter Scholarships</label>
+            <input id="schSearch" type="search" placeholder="Country, university, DAAD, MEXT, MBBS, PhD...">
+          </div>
+          <div class="fs-col">
+            <label>Region</label>
+            <select onchange="schRegion=this.value;renderScholarships()" id="schRegionSelect">
+              <option value="ALL">All Regions</option>
+              <option value="Europe">Europe</option>
+              <option value="North America">North America</option>
+              <option value="Asia & Middle East">Asia &amp; Middle East</option>
+              <option value="Australia & NZ">Australia &amp; NZ</option>
+              <option value="Global">Global</option>
+            </select>
+          </div>
+          <button class="fs-submit" onclick="scanScholarshipsOnly()">SCAN</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;" id="schFieldPills">
+            <span class="flbl">Faculty:</span>
+            <button class="pill active" data-val="ALL">All Faculties</button>
+            <button class="pill" data-val="engineering_cs">Engineering &amp; CS</button>
+            <button class="pill" data-val="medicine_health">Medicine &amp; Health</button>
+            <button class="pill" data-val="natural_sciences">Natural Sciences</button>
+            <button class="pill" data-val="law_policy">Law &amp; Policy</button>
+            <button class="pill" data-val="economics_finance">Economics &amp; Finance</button>
+            <button class="pill" data-val="business_management">Business / MBA</button>
+            <button class="pill" data-val="humanities_languages">Humanities</button>
+            <button class="pill" data-val="arts_architecture">Arts &amp; Architecture</button>
+            <button class="pill" data-val="agriculture_climate">Agriculture &amp; Climate</button>
+            <button class="pill" data-val="education_social_work">Education &amp; Social</button>
+          </div>
+          <div class="frow" id="schFundPills">
+            <span class="flbl">Funding:</span>
+            <button class="pill active" data-val="ALL">Any Funding</button>
+            <button class="pill" data-val="fully_funded">Fully Funded</button>
+            <button class="pill" data-val="stipend">Stipend / Allowance</button>
+            <button class="pill" data-val="tuition_waiver">Tuition Waiver</button>
+            <button class="pill" data-val="grant">Grant / Fellowship</button>
+          </div>
+          <div class="frow" id="schDegPills">
+            <span class="flbl">Degree:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="bachelors">Bachelor's / MBBS</button>
+            <button class="pill" data-val="masters">Master's / MS / MBA</button>
+            <button class="pill" data-val="phd">PhD</button>
+            <button class="pill" data-val="postdoc">Postdoc</button>
+            <button class="pill" data-val="fellowship">Fellowship</button>
+            <button class="pill" data-val="vocational">Vocational</button>
+          </div>
+          <div class="frow" id="schStatusPills">
+            <span class="flbl">Status:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="saved">Saved</button>
+            <button class="pill" data-val="in_progress">In Progress</button>
+            <button class="pill" data-val="applied">Applied</button>
+          </div>
+          <div class="frow" id="schDatePills">
+            <span class="flbl">Date:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="1">Today</button>
+            <button class="pill" data-val="7">Last 7 Days</button>
+            <button class="pill" data-val="30">Last 30 Days</button>
+            <input type="date" id="schDateFrom" class="date-input" title="From date" onchange="renderScholarships()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="schDateTo" class="date-input" title="To date" onchange="renderScholarships()">
+            <button class="pill" onclick="clearDateRange('sch')">Reset</button>
+          </div>
+        </div>
+
+        <div id="schCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="schList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 3: PROFESSORS & CUSTOM EMAIL STUDIO
+           ===================================================== -->
+      <section id="view-professors" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">OPENALEX ACADEMIC RADAR</div>
+            <h2>Professors &amp; Custom Research Emails</h2>
+            <p>Matches active university &amp; medical-school faculty publishing recent papers on your exact topic.</p>
+          </div>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 2fr auto;">
+          <div class="fs-col">
+            <label>Research Topic(s) — Comma Separated</label>
+            <input id="profTopicsInput" placeholder="e.g. cardiac MRI deep learning, surgical robotics, renewable energy" onkeydown="if(event.key==='Enter')findProfessorsNow()">
+          </div>
+          <button class="fs-submit" onclick="findProfessorsNow()">MATCH &amp; DRAFT</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;" id="profCountryPills"></div>
+          <div class="frow" style="margin-top:14px;">
+            <input id="profSearch" class="input" type="search" placeholder="Filter matched professors by name, university, country, or paper title...">
+          </div>
+          <div class="frow" id="profTrackPills">
+            <span class="flbl">Track:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="engineering">Engineering</button>
+            <button class="pill" data-val="medical">Medical</button>
+            <button class="pill" data-val="biomedical">Biomedical</button>
+          </div>
+          <div class="frow" id="profDatePills">
+            <span class="flbl">Paper / Date:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="2026">2026 Papers</button>
+            <button class="pill" data-val="2025">2025+ Papers</button>
+            <button class="pill" data-val="2024">2024+ Papers</button>
+            <input type="date" id="profDateFrom" class="date-input" title="From date" onchange="renderProfessors()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="profDateTo" class="date-input" title="To date" onchange="renderProfessors()">
+            <button class="pill" onclick="clearDateRange('prof')">Reset</button>
+          </div>
+        </div>
+
+        <div id="profCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="profList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 3B: RESEARCH GRANTS, LAB FUNDING & FELLOWSHIPS
+           ===================================================== -->
+      <section id="view-grants" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">NSF AWARDS · NIH REPORTER · OPENALEX FUNDERS · ERC · MSCA · HUMBOLDT · JSPS · TWAS</div>
+            <h2>Research Grants, Active Labs &amp; Fellowships</h2>
+            <p>Discover live funded labs (NSF &amp; NIH RePORTER), global research funders, and postdoctoral/doctoral fellowships across all faculties.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="scanGrantsNow()">Refresh Grants &amp; Funders</button>
+            <button class="btn btn-ghost" onclick="startAsyncScan('all')">Background Full Sweep</button>
+          </div>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 1.8fr 1fr auto;">
+          <div class="fs-col">
+            <label>Search Research Grants &amp; Active Funded Labs</label>
+            <input id="grantKeywordsInput" placeholder="e.g. AI healthcare, climate, genomics, law, economics, robotics, MSCA..." onkeydown="if(event.key==='Enter')scanGrantsNow()">
+          </div>
+          <div class="fs-col">
+            <label>Filter Listed Grants</label>
+            <input id="grantSearch" type="search" placeholder="Funder, country, amount, keyword...">
+          </div>
+          <button class="fs-submit" onclick="scanGrantsNow()">FIND GRANTS</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;" id="grantFieldPills">
+            <span class="flbl">Faculty:</span>
+            <button class="pill active" data-val="ALL">All Faculties</button>
+            <button class="pill" data-val="engineering_cs">Engineering &amp; CS</button>
+            <button class="pill" data-val="medicine_health">Medicine &amp; Health</button>
+            <button class="pill" data-val="natural_sciences">Natural Sciences</button>
+            <button class="pill" data-val="law_policy">Law &amp; Policy</button>
+            <button class="pill" data-val="economics_finance">Economics &amp; Finance</button>
+            <button class="pill" data-val="humanities_languages">Humanities</button>
+            <button class="pill" data-val="arts_architecture">Arts &amp; Architecture</button>
+            <button class="pill" data-val="agriculture_climate">Agriculture &amp; Climate</button>
+            <button class="pill" data-val="education_social_work">Education &amp; Social</button>
+          </div>
+          <div class="frow" id="grantStatusPills">
+            <span class="flbl">Status:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="saved">Saved</button>
+            <button class="pill" data-val="in_progress">In Progress</button>
+            <button class="pill" data-val="applied">Applied</button>
+          </div>
+          <div class="frow" id="grantDatePills">
+            <span class="flbl">Deadline / Posted:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="30">Last 30 Days</button>
+            <input type="date" id="grantDateFrom" class="date-input" title="From date" onchange="renderGrants()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="grantDateTo" class="date-input" title="To date" onchange="renderGrants()">
+            <button class="pill" onclick="clearDateRange('grant')">Reset</button>
+          </div>
+        </div>
+
+        <div id="grantCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="grantList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 3C: WORLDWIDE CONFERENCES, SEMINARS & SUMMITS
+           ===================================================== -->
+      <section id="view-conferences" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">UN / RELIEFWEB SEMINARS · OPENALEX VENUES · CONFS.TECH · LIVE GLOBAL CALLS · 28 FLAGSHIP SUMMITS</div>
+            <h2>Worldwide Conferences &amp; Seminars (All Fields)</h2>
+            <p>Discover academic conferences, free online university seminars, workshops, and global summits across every discipline with travel-grant &amp; CFP alerts.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="scanConferencesNow()">Refresh Global Events</button>
+            <button class="btn btn-ghost" onclick="startAsyncScan('conferences')">Background Refresh</button>
+          </div>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 1.8fr 1fr auto;">
+          <div class="fs-col">
+            <label>Search Conferences, Seminars &amp; Workshops Worldwide</label>
+            <input id="confKeywordsInput" placeholder="e.g. AI, medicine, climate, law, economics, robotics, free seminar, travel grant..." onkeydown="if(event.key==='Enter')scanConferencesNow()">
+          </div>
+          <div class="fs-col">
+            <label>Filter Listed Events</label>
+            <input id="confSearch" type="search" placeholder="City, country, organizer, keyword...">
+          </div>
+          <button class="fs-submit" onclick="scanConferencesNow()">FIND EVENTS</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;">
+            <span class="flbl">Quick Search:</span>
+            <button class="pill" onclick="quickConfSearch('free')">Free Seminars</button>
+            <button class="pill" onclick="quickConfSearch('travel grant')">Travel Grants</button>
+            <button class="pill" onclick="quickConfSearch('ai')">AI &amp; Engineering</button>
+            <button class="pill" onclick="quickConfSearch('health')">Medical &amp; Health</button>
+            <button class="pill" onclick="quickConfSearch('climate')">Climate &amp; UN</button>
+            <button class="pill" onclick="quickConfSearch('law')">Law &amp; Policy</button>
+            <button class="pill" onclick="quickConfSearch('economics')">Economics &amp; MBA</button>
+            <button class="pill" onclick="quickConfSearch('education')">Education &amp; Arts</button>
+          </div>
+          <div class="frow" id="confFieldPills">
+            <span class="flbl">Faculty:</span>
+            <button class="pill active" data-val="ALL">All Faculties</button>
+            <button class="pill" data-val="engineering_cs">Engineering &amp; CS</button>
+            <button class="pill" data-val="medicine_health">Medicine &amp; Health</button>
+            <button class="pill" data-val="natural_sciences">Natural Sciences</button>
+            <button class="pill" data-val="law_policy">Law &amp; Policy</button>
+            <button class="pill" data-val="economics_finance">Economics &amp; Finance</button>
+            <button class="pill" data-val="business_management">Business / MBA</button>
+            <button class="pill" data-val="humanities_languages">Humanities</button>
+            <button class="pill" data-val="arts_architecture">Arts &amp; Architecture</button>
+            <button class="pill" data-val="agriculture_climate">Agriculture &amp; Climate</button>
+            <button class="pill" data-val="education_social_work">Education &amp; Social</button>
+          </div>
+          <div class="frow" id="confTypePills">
+            <span class="flbl">Event Type:</span>
+            <button class="pill active" data-val="ALL">All Types</button>
+            <button class="pill" data-val="conference">Conference</button>
+            <button class="pill" data-val="seminar">Seminar / Webinar</button>
+            <button class="pill" data-val="workshop">Workshop</button>
+            <button class="pill" data-val="summit">Summit / Forum</button>
+            <button class="pill" data-val="symposium">Symposium</button>
+          </div>
+          <div class="frow" id="confFormatPills">
+            <span class="flbl">Format:</span>
+            <button class="pill active" data-val="ALL">All Formats</button>
+            <button class="pill" data-val="online">Online / Virtual</button>
+            <button class="pill" data-val="hybrid">Hybrid</button>
+            <button class="pill" data-val="in_person">In-Person</button>
+          </div>
+          <div class="frow" id="confStatusPills">
+            <span class="flbl">Status:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="saved">Saved</button>
+            <button class="pill" data-val="in_progress">In Progress</button>
+            <button class="pill" data-val="registered">Registered</button>
+            <button class="pill" data-val="submitted">Paper Submitted</button>
+          </div>
+          <div class="frow" id="confDatePills">
+            <span class="flbl">Event / Posted Date:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="30">Last 30 Days</button>
+            <input type="date" id="confDateFrom" class="date-input" title="From date" onchange="renderConferences()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="confDateTo" class="date-input" title="To date" onchange="renderConferences()">
+            <button class="pill" onclick="clearDateRange('conf')">Reset</button>
+          </div>
+        </div>
+
+        <div id="confCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="confList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 4: JOBS & INTERNSHIPS (35+ LIVE SITES + CV MATCH)
+           ===================================================== -->
+      <section id="view-jobs" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">38+ LIVE WORLDWIDE JOB BOARDS · EVERY FIELD, INDUSTRY &amp; PROFESSION</div>
+            <h2>Worldwide Jobs &amp; Internships (Any Field)</h2>
+            <p>Search ANY listed job in the world — Finance, Teaching, Healthcare, Support, Legal, Trades, Marketing, Engineering &amp; more — or upload your CV to auto-match.</p>
+          </div>
+          <button class="btn btn-primary" onclick="findJobsNow()">Refresh All 38+ Sites</button>
+        </div>
+
+        <!-- CV-POWERED REMOTE JOB MATCHER -->
+        <div class="cv-banner" id="cvBanner">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;">Upload Your CV &rarr; Auto-Find Matching Remote Jobs</h3>
+              <p id="cvStatusText" style="margin:4px 0 0;font-size:0.85rem;color:rgba(235,245,255,0.85);">
+                Drop your CV (PDF, DOCX, or TXT) — the bot extracts your skills, saves it to your profile, and finds relative remote jobs automatically.
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn btn-white btn-sm" onclick="document.getElementById('cvFileInput').click()">Upload CV File</button>
+              <button class="btn btn-primary btn-sm" id="btnRematchCv" style="display:none;" onclick="rematchFromSavedCv()">Re-Match Remote Jobs</button>
+              <button class="btn btn-ghost btn-sm" onclick="togglePasteCv()">Paste CV Text</button>
+            </div>
+          </div>
+          <input type="file" id="cvFileInput" accept=".pdf,.docx,.txt,.md" style="display:none;" onchange="handleCvFileSelected(this.files[0], false)">
+          <div id="cvDropzone" class="cv-dropzone" onclick="document.getElementById('cvFileInput').click()">
+            <strong>Click to browse or drag &amp; drop your CV here</strong>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">Supports PDF, DOCX, TXT, MD · Automatically finds matching remote jobs</div>
+          </div>
+          <div id="cvPasteBox" style="display:none;margin-top:10px;">
+            <textarea id="cvPasteTextarea" rows="4" placeholder="Paste your CV / resume text here (skills, experience, education)..."></textarea>
+            <div style="margin-top:8px;display:flex;gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="submitPastedCv(false)">Analyze CV &amp; Find Remote Jobs</button>
+              <button class="btn btn-ghost btn-sm" onclick="togglePasteCv()">Cancel</button>
+            </div>
+          </div>
+          <div id="cvInsights" style="display:none;margin-top:12px;"></div>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 1.8fr 1fr auto;">
+          <div class="fs-col">
+            <label>Search Any Job or Profession Worldwide</label>
+            <input id="jobKeywordsInput" placeholder="Any field: accountant, teacher, nurse, customer support, lawyer, chef, sales, social media, engineer..." onkeydown="if(event.key==='Enter')findJobsNow()">
+          </div>
+          <div class="fs-col">
+            <label>Instant Filter Results</label>
+            <input id="jobSearch" type="search" placeholder="Company, salary, location...">
+          </div>
+          <button class="fs-submit" onclick="findJobsNow()">SEARCH</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;">
+            <span class="flbl">Quick Search:</span>
+            <button class="pill" onclick="quickJobSearch('customer support')">Customer Support</button>
+            <button class="pill" onclick="quickJobSearch('accountant')">Finance &amp; Accounting</button>
+            <button class="pill" onclick="quickJobSearch('teacher')">Teacher &amp; Education</button>
+            <button class="pill" onclick="quickJobSearch('sales')">Sales &amp; Business</button>
+            <button class="pill" onclick="quickJobSearch('social media manager')">Social Media</button>
+            <button class="pill" onclick="quickJobSearch('lawyer')">Legal &amp; HR</button>
+            <button class="pill" onclick="quickJobSearch('logistics')">Logistics &amp; Trades</button>
+            <button class="pill" onclick="quickJobSearch('medical')">Medical &amp; Health</button>
+            <button class="pill" onclick="quickJobSearch('software engineer')">Engineering</button>
+            <button class="pill" onclick="quickJobSearch('intern')">Internships</button>
+          </div>
+          <div class="frow" id="jobTrackPills">
+            <span class="flbl">Field:</span>
+            <button class="pill active" data-val="ALL">All Worldwide Fields</button>
+            <button class="pill" data-val="business_finance">Business &amp; Finance</button>
+            <button class="pill" data-val="support_ops">Support, Admin &amp; HR</button>
+            <button class="pill" data-val="education_legal">Education, Legal &amp; Writing</button>
+            <button class="pill" data-val="trades_field">Logistics, Hospitality &amp; Trades</button>
+            <button class="pill" data-val="marketing">Marketing &amp; Social</button>
+            <button class="pill" data-val="design">Design &amp; Creative</button>
+            <button class="pill" data-val="engineering">Engineering</button>
+            <button class="pill" data-val="medical">Medical &amp; Health</button>
+            <button class="pill" data-val="research">Research / RA</button>
+            <button class="pill" data-val="internship">Internship / Grad</button>
+            <button class="pill" data-val="general">General / Other</button>
+          </div>
+          <div class="frow" id="jobModePills">
+            <span class="flbl">Work Mode:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="remote">Remote Only</button>
+            <button class="pill" data-val="visa">Worldwide / Visa-Friendly</button>
+          </div>
+          <div class="frow" id="jobStatusPills">
+            <span class="flbl">Status:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="saved">Saved</button>
+            <button class="pill" data-val="in_progress">In Progress</button>
+            <button class="pill" data-val="applied">Applied</button>
+            <button class="pill" data-val="interview">Interview</button>
+          </div>
+          <div class="frow" id="jobDatePills">
+            <span class="flbl">Posted Date:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="1">Today (24h)</button>
+            <button class="pill" data-val="7">Last 7 Days</button>
+            <button class="pill" data-val="30">Last 30 Days</button>
+            <input type="date" id="jobDateFrom" class="date-input" title="From date" onchange="renderJobs()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="jobDateTo" class="date-input" title="To date" onchange="renderJobs()">
+            <button class="pill" onclick="clearDateRange('job')">Reset</button>
+          </div>
+        </div>
+
+        <div id="jobCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="jobList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 5: TASK-BASED WORK & PAID BOUNTIES
+           ===================================================== -->
+      <section id="view-tasks" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">22+ LIVE WEBSITES · 24 GLOBAL PLATFORMS · EVERY FIELD &amp; SKILL WORLDWIDE</div>
+            <h2>Worldwide Task-Based Work (Any Field)</h2>
+            <p>Find ANY paid task, freelance project, or micro-gig globally — Virtual Assistant, Translation, Tutoring, Accounting, Data Entry, Design, Social Media, Coding &amp; Local Errands.</p>
+          </div>
+          <button class="btn btn-primary" onclick="findTasksNow()">Refresh All Task Sites</button>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 1.8fr 1fr auto;">
+          <div class="fs-col">
+            <label>Search Any Paid Task Worldwide</label>
+            <input id="taskKeywordsInput" placeholder="Any task: translation, virtual assistant, data entry, accounting, tutoring, voice over, design, coding..." onkeydown="if(event.key==='Enter')findTasksNow()">
+          </div>
+          <div class="fs-col">
+            <label>Filter Listed Tasks</label>
+            <input id="taskSearch" type="search" placeholder="Platform, payout, keyword...">
+          </div>
+          <button class="fs-submit" onclick="findTasksNow()">FIND TASKS</button>
+        </div>
+
+        <div class="panel">
+          <div class="frow" style="margin-top:0;">
+            <span class="flbl">Quick Search:</span>
+            <button class="pill" onclick="quickTaskSearch('virtual assistant')">Virtual Assistant</button>
+            <button class="pill" onclick="quickTaskSearch('translation')">Translation &amp; Tutoring</button>
+            <button class="pill" onclick="quickTaskSearch('accounting')">Accounting &amp; Excel</button>
+            <button class="pill" onclick="quickTaskSearch('data entry')">Data Entry &amp; Admin</button>
+            <button class="pill" onclick="quickTaskSearch('social media')">Social Media</button>
+            <button class="pill" onclick="quickTaskSearch('writing')">Writing &amp; Voice</button>
+            <button class="pill" onclick="quickTaskSearch('design')">Design &amp; Video</button>
+            <button class="pill" onclick="quickTaskSearch('ai')">AI Training</button>
+            <button class="pill" onclick="quickTaskSearch('bounty')">Coding Bounties</button>
+            <button class="pill" onclick="quickTaskSearch('testing')">QA Testing</button>
+          </div>
+          <div class="frow" id="taskCatPills">
+            <span class="flbl">Category:</span>
+            <button class="pill active" data-val="ALL">All Worldwide Tasks</button>
+            <button class="pill" data-val="freelance_gig">All-Field Freelance Gigs</button>
+            <button class="pill" data-val="business_admin">Business, Finance &amp; Admin</button>
+            <button class="pill" data-val="translation_writing">Translation, Tutoring &amp; Writing</button>
+            <button class="pill" data-val="content_social">Content, Design &amp; Social</button>
+            <button class="pill" data-val="coding_bounty">Coding Bounties</button>
+            <button class="pill" data-val="ai_microtask">AI &amp; Micro-Tasks</button>
+            <button class="pill" data-val="qa_testing">QA &amp; UX Testing</button>
+          </div>
+          <div class="frow" id="taskStatusPills">
+            <span class="flbl">Status:</span>
+            <button class="pill active" data-val="ALL">All</button>
+            <button class="pill" data-val="saved">Saved</button>
+            <button class="pill" data-val="in_progress">In Progress</button>
+            <button class="pill" data-val="completed">Completed</button>
+            <button class="pill" data-val="paid">Paid</button>
+          </div>
+          <div class="frow" id="taskDatePills">
+            <span class="flbl">Posted Date:</span>
+            <button class="pill active" data-val="ALL">Any Date</button>
+            <button class="pill" data-val="1">Today (24h)</button>
+            <button class="pill" data-val="7">Last 7 Days</button>
+            <button class="pill" data-val="30">Last 30 Days</button>
+            <input type="date" id="taskDateFrom" class="date-input" title="From date" onchange="renderTasks()">
+            <span style="font-size:0.76rem;color:var(--muted);">to</span>
+            <input type="date" id="taskDateTo" class="date-input" title="To date" onchange="renderTasks()">
+            <button class="pill" onclick="clearDateRange('task')">Reset</button>
+          </div>
+        </div>
+
+        <div id="taskCountBar" style="margin-bottom:12px;color:var(--muted);font-size:0.86rem;"></div>
+        <div class="list" id="taskList"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 6: FORM AUTO-FILL ASSISTANT
+           ===================================================== -->
+      <section id="view-autofill" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">HUMAN-IN-THE-LOOP ASSISTANT</div>
+            <h2>Safe Form Auto-Filler</h2>
+            <p>Pre-fills university, scholarship, and job portals from your saved profile — highlights every filled field and never auto-clicks Submit.</p>
+          </div>
+        </div>
+
+        <div class="bookmarklet-card">
+          <h3 style="margin:0 0 8px;">Method 1: Drag One-Click Bookmarklet to Your Browser Bar</h3>
+          <p style="margin:0 0 14px;color:rgba(235,245,255,0.9);font-size:0.9rem;">
+            Drag the crimson button below onto Chrome/Edge's Bookmarks Bar. Open any application portal, sign in, click the bookmark, review every green-highlighted field, and click Submit yourself.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <a id="bookmarkletLink" class="bookmarklet-drag" href="#">Auto-Fill Application Form</a>
+            <button class="btn btn-white btn-sm" onclick="copyAutofillScript()">Copy Console Script Instead</button>
+          </div>
+        </div>
+
+        <div class="floating-search" style="grid-template-columns: 2.2fr auto;">
+          <div class="fs-col">
+            <label>Method 2: Paste Any Portal URL</label>
+            <input id="autofillUrlInput" placeholder="https://portal.university.edu/apply">
+          </div>
+          <button class="fs-submit" onclick="launchAutofillFromUI()">LAUNCH</button>
+        </div>
+        <pre id="autofillResult" style="display:none;margin:0 0 18px;padding:14px;background:var(--glass);border:1px solid var(--border);border-radius:12px;font-size:0.82rem;white-space:pre-wrap;color:#e0f2fe;"></pre>
+
+        <h3 style="margin:18px 0 12px;font-size:0.92rem;letter-spacing:0.14em;text-transform:uppercase;color:#93c5fd;">One-Click Copy Fields</h3>
+        <div class="copy-grid" id="copyProfileGrid"></div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 7: MY PROFILE (ZERO JSON EDITING)
+           ===================================================== -->
+      <section id="view-profile" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">APPLICANT IDENTITY</div>
+            <h2>My Student &amp; Career Profile</h2>
+            <p>Save once — automatically personalizes every professor email, cover note, and form auto-fill.</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveProfileForm()">Save Profile &amp; Sync All</button>
+        </div>
+
+        <div class="form-section">
+          <h3>1. Personal Information</h3>
+          <div id="identityLockBanner" class="policy-note" style="display:none;margin-top:0;">
+            <strong>Single-Identity Protection Active:</strong> Your account email is locked to your registered email. You can only apply and upload your own personal CV/documents.
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>First Name</label><input class="input" id="p_first_name"></div>
+            <div class="field"><label>Last Name</label><input class="input" id="p_last_name"></div>
+            <div class="field"><label>Email Address <span id="emailLockTag" style="color:#fda4af;font-size:0.7rem;"></span></label><input class="input" id="p_email" type="email"></div>
+            <div class="field"><label>Phone Number</label><input class="input" id="p_phone"></div>
+            <div class="field"><label>Date of Birth (YYYY-MM-DD)</label><input class="input" id="p_dob"></div>
+            <div class="field"><label>Nationality</label><input class="input" id="p_nationality"></div>
+            <div class="field"><label>Country of Residence</label><input class="input" id="p_country"></div>
+            <div class="field"><label>City</label><input class="input" id="p_city"></div>
+            <div class="field"><label>Street Address</label><input class="input" id="p_address"></div>
+            <div class="field"><label>Postal Code</label><input class="input" id="p_postal"></div>
+            <div class="field"><label>LinkedIn URL</label><input class="input" id="p_linkedin"></div>
+            <div class="field"><label>GitHub / Portfolio URL</label><input class="input" id="p_portfolio"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>2. Academic Background &amp; Scores</h3>
+          <div class="form-grid">
+            <div class="field"><label>Current / Completed Degree</label><input class="input" id="a_degree" placeholder="e.g. BS Engineering / MBBS"></div>
+            <div class="field"><label>University Name</label><input class="input" id="a_university"></div>
+            <div class="field"><label>Major / Field</label><input class="input" id="a_major"></div>
+            <div class="field"><label>GPA / Percentage</label><input class="input" id="a_gpa"></div>
+            <div class="field"><label>GPA Scale</label><input class="input" id="a_scale" placeholder="4.0"></div>
+            <div class="field"><label>Graduation Year</label><input class="input" id="a_grad_year"></div>
+            <div class="field"><label>English Test (IELTS / TOEFL)</label><input class="input" id="a_eng_test"></div>
+            <div class="field"><label>English Test Score</label><input class="input" id="a_eng_score"></div>
+            <div class="field"><label>GRE Score (optional)</label><input class="input" id="a_gre"></div>
+            <div class="field"><label>MCAT / USMLE / PLAB (optional)</label><input class="input" id="a_mcat"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>3. Target Scholarships &amp; Research Interests</h3>
+          <div class="field" style="margin-bottom:13px;">
+            <label>University Types</label>
+            <div class="check-pills">
+              <label class="check-pill"><input type="checkbox" name="t_field" value="engineering"> Engineering Universities</label>
+              <label class="check-pill"><input type="checkbox" name="t_field" value="medical"> Medical Universities</label>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:13px;">
+            <label>Degree Levels</label>
+            <div class="check-pills">
+              <label class="check-pill"><input type="checkbox" name="t_deg" value="bachelors"> Bachelor's / MBBS</label>
+              <label class="check-pill"><input type="checkbox" name="t_deg" value="masters"> Master's / MS</label>
+              <label class="check-pill"><input type="checkbox" name="t_deg" value="phd"> PhD / Doctorate</label>
+              <label class="check-pill"><input type="checkbox" name="t_deg" value="medical_fellowship"> Medical Fellowship</label>
+            </div>
+          </div>
+          <div class="field">
+            <label>Research Topics (comma-separated)</label>
+            <input class="input" id="t_topics" placeholder="biomedical AI medical imaging, robotics, clinical machine learning">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>4. Research Story, Statement of Purpose &amp; Documents</h3>
+          <div class="form-grid">
+            <div class="field" style="grid-column: 1 / -1;"><label>Key Skills</label><input class="input" id="r_skills"></div>
+            <div class="field" style="grid-column: 1 / -1;"><label>Notable Project or Publication</label><textarea id="r_project" rows="2"></textarea></div>
+            <div class="field" style="grid-column: 1 / -1;"><label>Short Bio</label><textarea id="r_bio" rows="2"></textarea></div>
+            <div class="field" style="grid-column: 1 / -1;"><label>Statement of Purpose</label><textarea id="r_sop" rows="4"></textarea></div>
+            <div class="field"><label>Local CV PDF Path (auto-attached to .eml drafts)</label><input class="input" id="d_cv"></div>
+            <div class="field"><label>Local Transcript PDF Path (optional)</label><input class="input" id="d_transcript"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+          <button class="btn btn-primary" onclick="saveProfileForm()">Save Profile &amp; Sync All</button>
+        </div>
+
+        <div class="form-section">
+          <h3>5. Account Security — Change Password</h3>
+          <div class="form-grid" style="align-items:end;">
+            <div class="field"><label>Current Password</label><input class="input" id="secCurPw" type="password" placeholder="Enter current password"></div>
+            <div class="field"><label>New Password (8+ chars, Upper, Lower, Number)</label><input class="input" id="secNewPw" type="password" placeholder="Strong new password"></div>
+            <div class="field"><button class="btn btn-white" style="width:100%;" onclick="changeMyPassword()">Update Password</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW 8: ADMIN PORTAL (ADMIN-ONLY USER & POLICY MONITOR)
+           ===================================================== -->
+      <section id="view-admin" class="view">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">ADMINISTRATOR CONTROL CENTER</div>
+            <h2>Admin Portal — Users &amp; Identity Security</h2>
+            <p>Monitor every registered user, verified CV ownership, search activity, and blocked multi-person policy violations.</p>
+          </div>
+          <button class="btn btn-primary" onclick="loadAdminOverview()">Refresh Admin Data</button>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Total Registered Users</div><div class="num" id="admTotalUsers">0</div></div>
+          <div class="kpi"><div class="lbl">Active Accounts</div><div class="num" id="admActiveUsers">0</div></div>
+          <div class="kpi"><div class="lbl">Verified Own CVs</div><div class="num" id="admUsersCv">0</div></div>
+          <div class="kpi"><div class="lbl">Blocked Violations</div><div class="num" id="admViolations" style="color:#fda4af;">0</div></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;color:#93c5fd;">Add New User (Admin-Only)</h3>
+          <div class="form-grid" style="align-items:end;">
+            <div class="field">
+              <label>User Full Name (Must Match Their CV)</label>
+              <input id="admNewName" class="input" placeholder="e.g. Ali Khan">
+            </div>
+            <div class="field">
+              <label>User Email Address</label>
+              <input id="admNewEmail" class="input" type="email" placeholder="ali@example.com">
+            </div>
+            <div class="field">
+              <label>Password (min 6 chars)</label>
+              <input id="admNewPass" class="input" type="text" placeholder="Assign initial password" onkeydown="if(event.key==='Enter')adminCreateUser()">
+            </div>
+            <div class="field">
+              <button class="btn btn-primary" style="width:100%;" onclick="adminCreateUser()">+ Add User</button>
+            </div>
+          </div>
+          <div id="admCreateMsg" style="display:none;margin-top:10px;padding:10px 13px;border-radius:10px;background:rgba(52,211,153,0.16);border:1px solid rgba(52,211,153,0.45);font-size:0.84rem;color:#a7f3d0;"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;color:#93c5fd;">All Registered Users</h3>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Registered Email</th>
+                  <th>Role</th>
+                  <th>CV Verification</th>
+                  <th>Activity</th>
+                  <th>Violations</th>
+                  <th>Last Active</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;color:#fda4af;">Blocked Policy Violations (Other Person's Email / CV Attempts)</h3>
+          <div id="adminViolationsList"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;color:#93c5fd;">Source Registry &amp; Live Connector Health</h3>
+          <div id="adminSourceHealth" style="font-size:0.84rem;color:var(--muted);">Loading connector telemetry...</div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin:0 0 12px;font-size:0.95rem;letter-spacing:0.1em;text-transform:uppercase;color:#93c5fd;">Recent User Activity Stream</h3>
+          <div id="adminActivityList"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- AUTHENTICATION (INVITE-ONLY SIGN IN) MODAL -->
+<div id="authModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin-bottom:4px;">Sign In to UNIAPPLY°</h3>
+    <p style="margin-bottom:14px;">Invite-only access — only the Administrator can add new user accounts.</p>
+
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:0.74rem;color:#93c5fd;margin-bottom:4px;font-weight:700;text-transform:uppercase;">Email Address</label>
+      <input id="authEmail" class="input" type="email" placeholder="you@example.com">
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block;font-size:0.74rem;color:#93c5fd;margin-bottom:4px;font-weight:700;text-transform:uppercase;">Password</label>
+      <input id="authPassword" class="input" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')submitAuth()">
+    </div>
+
+    <div class="policy-note">
+      <strong>Strict Access &amp; Own-Identity Policy:</strong> Public sign-up is disabled. Once your Admin creates your account, you can only search &amp; upload <strong>your own CV</strong> matching your registered name and email.
+    </div>
+
+    <div id="authErrorBox" style="display:none;color:#fecdd3;font-size:0.83rem;margin-bottom:10px;font-weight:600;"></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;align-items:center;margin-top:12px;">
+      <button class="btn btn-primary" style="width:100%;" id="authSubmitBtn" onclick="submitAuth()">Sign In &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRE-APPLY CV PROMPT MODAL -->
+<div id="cvApplyModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>Upload Your CV Before Applying</h3>
+    <p id="modalPromptDesc">
+      Drop your CV first so we can attach it to your profile, help auto-fill your application, <strong>and automatically find relative remote jobs</strong> tailored to your skills!
+    </p>
+    <input type="file" id="modalCvInput" accept=".pdf,.docx,.txt,.md" style="display:none;" onchange="handleCvFileSelected(this.files[0], true)">
+    <div class="cv-dropzone" id="modalCvDropzone" onclick="document.getElementById('modalCvInput').click()">
+      <strong>Choose CV File (PDF, DOCX, or TXT)</strong>
+      <div style="font-size:0.78rem;color:var(--muted);margin-top:3px;">Or drag &amp; drop your resume here</div>
+    </div>
+    <div style="margin-top:10px;">
+      <textarea id="modalCvPaste" rows="3" placeholder="Or paste your CV text here..."></textarea>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:9px;margin-top:14px;justify-content:flex-end;">
+      <button class="btn btn-ghost btn-sm" onclick="closeCvModal()">Cancel</button>
+      <button class="btn btn-ghost btn-sm" onclick="skipCvAndContinue()">Skip &amp; Continue</button>
+      <button class="btn btn-primary btn-sm" onclick="submitPastedCv(true)">Analyze CV &amp; Find Remote Jobs</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   1. AMBIENT STARFIELD + INTERACTIVE 3D EARTH GLOBE CANVAS
+   ========================================================= */
+(function initStars() {
+  const c = document.getElementById("starCanvas");
+  const ctx = c.getContext("2d");
+  let stars = [];
+  function resize() {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    stars = Array.from({length: 110}, () => ({
+      x: Math.random() * c.width,
+      y: Math.random() * c.height,
+      r: Math.random() * 1.45 + 0.35,
+      a: Math.random() * 0.7 + 0.2,
+      s: Math.random() * 0.015 + 0.004,
+      p: Math.random() * Math.PI * 2,
+    }));
+  }
+  function tick(t) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const s of stars) {
+      const alpha = s.a * (0.55 + 0.45 * Math.sin(t * s.s * 0.1 + s.p));
+      ctx.fillStyle = `rgba(220, 240, 255, ${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(tick);
+})();
+
+const GLOBE_REGIONS = [
+  {
+    id: "world",
+    label: "EXPLORE WORLD",
+    heroEyebrow: "EXPLORE YOUR",
+    heroTitle: "WORLD",
+    lat: 20, lon: 15,
+    desc: "Spin the interactive globe or pick a destination to unlock Engineering & Medical scholarships, research professors, 35+ remote job boards, and paid tasks.",
+    actionLabel: "RUN FULL SCAN",
+    onAction: () => runFullScan(),
+    statsFn: () => `${(STATE?.scholarships||[]).length} Scholarships · ${(STATE?.jobs||[]).length} Jobs · ${(STATE?.tasks||[]).length} Tasks`,
+  },
+  {
+    id: "europe",
+    label: "EUROPE",
+    heroEyebrow: "SCHOLARSHIPS & CAREERS",
+    heroTitle: "EUROPE",
+    lat: 49, lon: 12,
+    desc: "DAAD Germany, Erasmus Mundus, Chevening UK, Stipendium Hungaricum (MD & Engineering), Swiss Excellence, Swedish Institute & EU remote tech jobs.",
+    actionLabel: "EXPLORE EUROPE",
+    onAction: () => { schRegion = "Europe"; document.getElementById("schRegionSelect").value = "Europe"; renderScholarships(); switchView("scholarships"); },
+    statsFn: () => `${(STATE?.scholarships||[]).filter(s=>s.region==="Europe").length} European Scholarships Ready`,
+  },
+  {
+    id: "asia",
+    label: "ASIA & GULF",
+    heroEyebrow: "ENGINEERING & MEDICINE",
+    heroTitle: "ASIA",
+    lat: 33, lon: 104,
+    desc: "China CSC (English MBBS & Engineering), Japan MEXT, South Korea GKS, Türkiye Bursları, KAUST Saudi Arabia & MBZUAI UAE full fellowships.",
+    actionLabel: "EXPLORE ASIA",
+    onAction: () => { schRegion = "Asia & Middle East"; document.getElementById("schRegionSelect").value = "Asia & Middle East"; renderScholarships(); switchView("scholarships"); },
+    statsFn: () => `${(STATE?.scholarships||[]).filter(s=>s.region==="Asia & Middle East").length} Asia & Gulf Fellowships Ready`,
+  },
+  {
+    id: "americas",
+    label: "NORTH AMERICA",
+    heroEyebrow: "FELLOWSHIPS & LABS",
+    heroTitle: "AMERICAS",
+    lat: 40, lon: -96,
+    desc: "Fulbright USA, Stanford Knight-Hennessy (MD/MS/PhD), Vanier Canada (NSERC/CIHR), UofT Pearson, plus top direct company remote career boards.",
+    actionLabel: "EXPLORE AMERICAS",
+    onAction: () => { schRegion = "North America"; document.getElementById("schRegionSelect").value = "North America"; renderScholarships(); switchView("scholarships"); },
+    statsFn: () => `${(STATE?.scholarships||[]).filter(s=>s.region==="North America").length} North America Scholarships Ready`,
+  },
+  {
+    id: "oceania",
+    label: "AUSTRALIA & NZ",
+    heroEyebrow: "RESEARCH & STUDY",
+    heroTitle: "OCEANIA",
+    lat: -25, lon: 135,
+    desc: "Australia Awards, RTP Research Stipends (Melbourne, UNSW, Sydney, Monash) & Manaaki New Zealand full government scholarships.",
+    actionLabel: "EXPLORE OCEANIA",
+    onAction: () => { schRegion = "Australia & NZ"; document.getElementById("schRegionSelect").value = "Australia & NZ"; renderScholarships(); switchView("scholarships"); },
+    statsFn: () => `${(STATE?.scholarships||[]).filter(s=>s.region==="Australia & NZ").length} Oceania Scholarships Ready`,
+  },
+  {
+    id: "remote_jobs",
+    label: "REMOTE JOBS",
+    heroEyebrow: "35+ LIVE WORLDWIDE BOARDS",
+    heroTitle: "CAREERS",
+    lat: 14, lon: 42,
+    desc: "Upload your CV to auto-match live remote jobs across Engineering, Social Media, Marketing, Design, Medical & Research from 35+ live sites.",
+    actionLabel: "EXPLORE JOBS",
+    onAction: () => switchView("jobs"),
+    statsFn: () => `${(STATE?.jobs||[]).length} Live Jobs Ready to Apply`,
+  },
+  {
+    id: "tasks",
+    label: "TASK-BASED WORK",
+    heroEyebrow: "PAID PER-DELIVERABLE",
+    heroTitle: "BOUNTIES",
+    lat: 52, lon: -2,
+    desc: "Real-time Freelancer.com client projects, GitHub coding bounties, Devpost challenges, AI training & UX testing — earn per completed task.",
+    actionLabel: "EXPLORE TASKS",
+    onAction: () => switchView("tasks"),
+    statsFn: () => `${(STATE?.tasks||[]).length} Live Paid Tasks & Bounties`,
+  },
+];
+
+// Detailed smooth continent outlines [lon, lat] with realistic bays, peninsulas & islands
+const CONTINENTS = [
+  { name: "americas", pts: [[-166,65],[-158,70],[-142,69],[-126,69],[-112,67],[-95,62],[-82,63],[-76,55],[-64,51],[-55,47],[-66,44],[-71,41],[-76,35],[-81,31],[-80,25],[-83,28],[-89,29],[-97,26],[-96,19],[-88,21],[-84,15],[-82,9],[-77,8],[-84,10],[-92,15],[-104,19],[-110,24],[-117,32],[-122,38],[-124,48],[-135,57],[-150,60],[-161,58]] },
+  { name: "americas", pts: [[-78,9],[-72,12],[-62,10],[-51,1],[-42,-3],[-35,-6],[-38,-14],[-41,-22],[-48,-26],[-54,-35],[-62,-41],[-67,-54],[-73,-52],[-75,-42],[-71,-30],[-70,-18],[-77,-12],[-81,-5],[-79,2]] },
+  { name: "americas", pts: [[-52,60],[-42,60],[-24,69],[-18,78],[-32,82],[-55,81],[-68,75],[-56,67]] },
+  { name: "europe",   pts: [[-9,37],[-9,43],[-2,43],[-4,48],[2,51],[7,54],[10,57],[5,61],[12,67],[22,70],[32,69],[42,66],[48,58],[46,48],[39,46],[31,46],[28,41],[23,37],[19,40],[15,38],[12,42],[9,44],[4,43],[0,39],[-5,36]] },
+  { name: "europe",   pts: [[-6,50],[-5,55],[-3,58],[0,56],[2,52]] },
+  { name: "africa",   pts: [[-17,15],[-15,24],[-10,31],[-5,36],[3,37],[11,37],[12,33],[20,32],[25,31],[32,31],[35,24],[40,16],[44,12],[51,11],[48,4],[41,-2],[40,-11],[35,-21],[31,-30],[25,-34],[18,-34],[15,-26],[12,-16],[12,-6],[9,4],[3,6],[-4,5],[-11,6],[-16,11]] },
+  { name: "africa",   pts: [[44,-25],[46,-17],[50,-13],[49,-21],[46,-25]] },
+  { name: "asia",     pts: [[27,40],[35,37],[36,31],[35,28],[40,21],[44,13],[53,16],[59,22],[56,26],[49,29],[52,26],[62,25],[68,24],[72,19],[77,8],[81,16],[87,22],[92,20],[97,16],[100,13],[103,2],[105,9],[109,13],[108,21],[114,22],[121,25],[122,31],[120,37],[124,40],[129,35],[131,42],[140,48],[144,58],[160,60],[172,66],[150,71],[125,73],[100,76],[78,72],[64,68],[56,62],[48,55],[44,45],[38,42]] },
+  { name: "asia",     pts: [[130,31],[135,34],[141,38],[144,44],[140,42],[136,37],[131,34]] },
+  { name: "oceania",  pts: [[114,-22],[122,-17],[130,-12],[136,-12],[142,-11],[146,-18],[153,-26],[151,-34],[146,-38],[139,-36],[131,-32],[122,-34],[115,-34],[114,-27]] },
+  { name: "oceania",  pts: [[167,-46],[172,-42],[178,-37],[175,-35],[172,-40],[168,-44]] },
+];
+
+let activeGlobeId = "world";
+let globeRotLon = -18, globeRotLat = 16;
+let targetRotLon = -18, targetRotLat = 16;
+let isDraggingGlobe = false, dragLastX = 0, dragLastY = 0;
+
+function selectGlobeRegion(id) {
+  activeGlobeId = id;
+  const reg = GLOBE_REGIONS.find(r => r.id === id) || GLOBE_REGIONS[0];
+  const stage = document.getElementById("globeStage");
+  stage.classList.toggle("focused", id !== "world");
+  document.getElementById("heroEyebrow").textContent = reg.heroEyebrow;
+  document.getElementById("heroGiant").textContent = reg.heroTitle;
+  targetRotLon = -reg.lon;
+  targetRotLat = reg.lat;
+  renderGlobeTimeline();
+}
+
+function renderGlobeTimeline() {
+  const el = document.getElementById("globeTimeline");
+  if (!el) return;
+  el.innerHTML = GLOBE_REGIONS.map(r => {
+    const active = r.id === activeGlobeId ? "active" : "";
+    return `
+      <div class="tl-item ${active}" onclick="selectGlobeRegion('${r.id}')">
+        <div class="tl-title">${r.label}</div>
+        <div class="tl-preview" onclick="event.stopPropagation()">
+          <div class="tl-stats">${r.statsFn()}</div>
+          <p>${r.desc}</p>
+          <button class="btn-explore-tag" onclick="triggerGlobeAction('${r.id}')">${r.actionLabel} &rarr;</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function triggerGlobeAction(id) {
+  const reg = GLOBE_REGIONS.find(r => r.id === id);
+  if (reg && reg.onAction) reg.onAction();
+}
+
+(function initGlobeCanvas() {
+  const canvas = document.getElementById("globeCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2, R = 285;
+
+  function project(latDeg, lonDeg) {
+    const lat = latDeg * Math.PI / 180;
+    const lon = (lonDeg + globeRotLon) * Math.PI / 180;
+    const tilt = globeRotLat * Math.PI / 180;
+
+    let x = Math.cos(lat) * Math.sin(lon);
+    let y = Math.sin(lat);
+    let z = Math.cos(lat) * Math.cos(lon);
+
+    const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+    const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+    return { x: cx + x * R, y: cy - y2 * R, z: z2 };
+  }
+
+  // Smooth Catmull-Rom / quadratic spline helper so continents look organic, NEVER jagged polygons!
+  function drawSmoothClosed(pts) {
+    const n = pts.length;
+    if (n < 3) return;
+    ctx.beginPath();
+    const startX = (pts[n - 1].x + pts[0].x) / 2;
+    const startY = (pts[n - 1].y + pts[0].y) / 2;
+    ctx.moveTo(startX, startY);
+    for (let i = 0; i < n; i++) {
+      const next = pts[(i + 1) % n];
+      const midX = (pts[i].x + next.x) / 2;
+      const midY = (pts[i].y + next.y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+    }
+    ctx.closePath();
+  }
+
+  function draw(now) {
+    if (!isDraggingGlobe) {
+      if (activeGlobeId === "world") {
+        targetRotLon += 0.14;
+      }
+      globeRotLon += (targetRotLon - globeRotLon) * 0.06;
+      globeRotLat += (targetRotLat - globeRotLat) * 0.06;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Soft double-layered cyan atmospheric aura (matches Travelo video)
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.88, cx, cy, R * 1.26);
+    halo.addColorStop(0, "rgba(86, 208, 255, 0.58)");
+    halo.addColorStop(0.45, "rgba(42, 152, 255, 0.24)");
+    halo.addColorStop(1, "rgba(10, 50, 150, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Clip inside sphere
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Rich deep-blue illuminated ocean
+    const ocean = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.32, R * 0.06, cx, cy, R * 1.05);
+    ocean.addColorStop(0, "#46c2ff");
+    ocean.addColorStop(0.32, "#1978d8");
+    ocean.addColorStop(0.72, "#093994");
+    ocean.addColorStop(1, "#031547");
+    ctx.fillStyle = ocean;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // Subtle ocean bathymetry arcs
+    ctx.strokeStyle = "rgba(155, 226, 255, 0.11)";
+    ctx.lineWidth = 1.1;
+    for (let lat = -60; lat <= 60; lat += 30) {
+      ctx.beginPath();
+      let started = false;
+      for (let lon = -180; lon <= 180; lon += 6) {
+        const p = project(lat, lon);
+        if (p.z > 0) {
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+        } else { started = false; }
+      }
+      ctx.stroke();
+    }
+
+    // Smooth organic continents with realistic topography gradient & crimson highlight when selected
+    for (const cont of CONTINENTS) {
+      const isActive = cont.name === activeGlobeId;
+      const projected = cont.pts.map(([lo, la]) => project(la, lo));
+      const frontPts = projected.filter(p => p.z > -0.18);
+      if (frontPts.length < 3) continue;
+
+      // Clamp back-hemisphere vertices to limb so continents wrap smoothly around the horizon
+      const wrapped = projected.map(p => {
+        if (p.z >= 0) return p;
+        const dx = p.x - cx, dy = p.y - cy;
+        const d = Math.hypot(dx, dy) || 1;
+        return { x: cx + (dx / d) * R * 1.02, y: cy + (dy / d) * R * 1.02, z: 0 };
+      });
+
+      drawSmoothClosed(wrapped);
+
+      if (isActive) {
+        const activeGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        activeGrad.addColorStop(0, "#ff4d79");
+        activeGrad.addColorStop(1, "#e11d48");
+        ctx.fillStyle = activeGrad;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.4;
+      } else {
+        const landGrad = ctx.createLinearGradient(cx - R * 0.8, cy - R * 0.8, cx + R * 0.8, cy + R * 0.8);
+        landGrad.addColorStop(0, "#8ed8a0");
+        landGrad.addColorStop(0.38, "#c2c98c");
+        landGrad.addColorStop(0.7, "#5da87a");
+        landGrad.addColorStop(1, "#2f7468");
+        ctx.fillStyle = landGrad;
+        ctx.strokeStyle = "rgba(180, 238, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+      }
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Soft swirling multi-layer atmospheric cloud bands
+    ctx.save();
+    ctx.filter = "blur(6px)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.arc(cx - 28, cy - 22, R * 0.7, 0.15 + now * 0.00004, 1.35 + now * 0.00004);
+    ctx.stroke();
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(cx + 30, cy + 32, R * 0.62, 2.7 - now * 0.00003, 4.05 - now * 0.00003);
+    ctx.stroke();
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.arc(cx - 10, cy + 12, R * 0.45, 4.6 + now * 0.00005, 5.7 + now * 0.00005);
+    ctx.stroke();
+    ctx.restore();
+
+    // Specular glossy highlight + deep night-side spherical shading
+    const shade = ctx.createRadialGradient(cx - R * 0.34, cy - R * 0.36, R * 0.25, cx, cy, R);
+    shade.addColorStop(0, "rgba(255, 255, 255, 0.2)");
+    shade.addColorStop(0.58, "rgba(12, 48, 130, 0.05)");
+    shade.addColorStop(1, "rgba(2, 12, 48, 0.68)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    ctx.restore();
+
+    // Glowing Fresnel atmosphere rim + top-right solar flare
+    ctx.strokeStyle = "rgba(140, 226, 255, 0.68)";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const fx = cx + R * 0.68, fy = cy - R * 0.56;
+    const flare = ctx.createRadialGradient(fx, fy, 3, fx, fy, 110);
+    flare.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    flare.addColorStop(0.22, "rgba(150, 234, 255, 0.58)");
+    flare.addColorStop(1, "rgba(56, 182, 255, 0)");
+    ctx.fillStyle = flare;
+    ctx.beginPath();
+    ctx.arc(fx, fy, 110, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Interactive pulsing crimson destination pins on front hemisphere
+    window._globePins = [];
+    for (const reg of GLOBE_REGIONS) {
+      if (reg.id === "world") continue;
+      const p = project(reg.lat, reg.lon);
+      if (p.z < 0.1) continue;
+      const pulse = 9 + 4 * Math.sin(now * 0.005);
+      const isSel = reg.id === activeGlobeId;
+      ctx.fillStyle = isSel ? "rgba(244, 44, 92, 0.45)" : "rgba(255, 255, 255, 0.24)";
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isSel ? pulse + 5 : pulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isSel ? "#ffffff" : "#f42c5c";
+      ctx.strokeStyle = isSel ? "#f42c5c" : "#ffffff";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isSel ? 7.5 : 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      window._globePins.push({ id: reg.id, x: p.x, y: p.y });
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  // Pointer drag + pin click detection
+  let moved = false;
+  canvas.addEventListener("pointerdown", e => {
+    isDraggingGlobe = true;
+    moved = false;
+    dragLastX = e.clientX;
+    dragLastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!isDraggingGlobe) return;
+    const dx = e.clientX - dragLastX;
+    const dy = e.clientY - dragLastY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    globeRotLon += dx * 0.42;
+    globeRotLat = Math.max(-55, Math.min(55, globeRotLat + dy * 0.35));
+    targetRotLon = globeRotLon;
+    targetRotLat = globeRotLat;
+    dragLastX = e.clientX;
+    dragLastY = e.clientY;
+  });
+  canvas.addEventListener("pointerup", e => {
+    isDraggingGlobe = false;
+    if (!moved) {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (e.clientX - rect.left) * (W / rect.width);
+      const sy = (e.clientY - rect.top) * (H / rect.height);
+      const hit = (window._globePins || []).find(p => Math.hypot(p.x - sx, p.y - sy) < 28);
+      if (hit) selectGlobeRegion(hit.id);
+    }
+  });
+
+  requestAnimationFrame(draw);
+})();
+
+/* =========================================================
+   2. FULL APPLICATION STATE, APIS, CV MATCHER & VIEWS
+   ========================================================= */
+let STATE = null;
+let CSRF_TOKEN = "";
+let schField = "ALL", schFund = "ALL", schDeg = "ALL", schRegion = "ALL", schStatus = "ALL", schDateDays = "ALL";
+let profTrack = "ALL", profDateMode = "ALL";
+let grantField = "ALL", grantStatus = "ALL", grantDateDays = "ALL";
+let confField = "ALL", confType = "ALL", confFormat = "ALL", confStatus = "ALL", confDateDays = "ALL";
+let jobTrack = "ALL", jobMode = "ALL", jobStatus = "ALL", jobDateDays = "ALL";
+let taskCat = "ALL", taskStatus = "ALL", taskDateDays = "ALL";
+let selectedCountries = new Set();
+let pendingApplyAction = null;
+
+function parseDateMs(raw) {
+  if (!raw) return null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  // Handle YYYY-MM-DD cleanly in UTC
+  const iso = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (iso) {
+    const t = Date.parse(iso[1] + "T00:00:00Z");
+    return Number.isNaN(t) ? null : t;
+  }
+  const t = Date.parse(s);
+  return Number.isNaN(t) ? null : t;
+}
+
+function matchesDateFilter(dateStr, daysVal, fromId, toId) {
+  const fromVal = document.getElementById(fromId)?.value || "";
+  const toVal = document.getElementById(toId)?.value || "";
+  if (daysVal === "ALL" && !fromVal && !toVal) return true;
+
+  const itemMs = parseDateMs(dateStr);
+  if (itemMs === null) return false;
+
+  if (daysVal !== "ALL") {
+    const days = Number(daysVal);
+    if (!Number.isNaN(days) && days > 0) {
+      const cutoff = Date.now() - (days + 1) * 86400000;
+      if (itemMs < cutoff) return false;
+    }
+  }
+  if (fromVal) {
+    const fMs = Date.parse(fromVal + "T00:00:00Z");
+    if (!Number.isNaN(fMs) && itemMs < fMs) return false;
+  }
+  if (toVal) {
+    const tMs = Date.parse(toVal + "T23:59:59Z");
+    if (!Number.isNaN(tMs) && itemMs > tMs) return false;
+  }
+  return true;
+}
+
+function clearDateRange(prefix) {
+  const f = document.getElementById(prefix + "DateFrom");
+  const t = document.getElementById(prefix + "DateTo");
+  if (f) f.value = "";
+  if (t) t.value = "";
+  document.querySelectorAll(`#${prefix}DatePills .pill`).forEach(x => x.classList.toggle("active", x.dataset.val === "ALL"));
+  if (prefix === "sch") { schDateDays = "ALL"; renderScholarships(); }
+  else if (prefix === "prof") { profDateMode = "ALL"; renderProfessors(); }
+  else if (prefix === "job") { jobDateDays = "ALL"; renderJobs(); }
+  else if (prefix === "task") { taskDateDays = "ALL"; renderTasks(); }
+  else if (prefix === "grant") { grantDateDays = "ALL"; renderGrants(); }
+  else if (prefix === "conf") { confDateDays = "ALL"; renderConferences(); }
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.remove("show"), 3400);
+}
+
+function setBusy(on, text="Working...") {
+  document.getElementById("busyText").textContent = text;
+  document.getElementById("busyBar").classList.toggle("show", on);
+}
+
+function switchView(viewId) {
+  if (viewId === "admin") {
+    if (!STATE?.current_user || STATE.current_user.role !== "admin") {
+      toast("Admin access required — sign in as Admin first.");
+      openAuthModal();
+      return;
+    }
+    loadAdminOverview();
+  }
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewId));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewId));
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => switchView(b.dataset.view)));
+
+async function api(path, options={}) {
+  const method = (options.method || "GET").toUpperCase();
+  const headers = {"Content-Type": "application/json", ...(options.headers || {})};
+  if (method !== "GET" && CSRF_TOKEN) {
+    headers["X-CSRF-Token"] = CSRF_TOKEN;
+  }
+  const res = await fetch(path, {
+    credentials: "same-origin",
+    ...options,
+    headers,
+  });
+  const data = await res.json();
+  if (data && data.csrf_token) {
+    CSRF_TOKEN = data.csrf_token;
+  }
+  if (data && data.state && data.state.csrf_token) {
+    CSRF_TOKEN = data.state.csrf_token;
+  }
+  if (!res.ok || data.error) {
+    if (res.status === 401 && path !== "/api/auth/login") {
+      openAuthModal();
+    }
+    const msg = data.error || ("HTTP " + res.status);
+    if (msg.includes("Unknown API endpoint")) {
+      throw new Error("Server needs restart — double-click Launch_App.bat to load the latest backend!");
+    }
+    throw new Error(msg);
+  }
+  return data;
+}
+
+function runHeroSearch() {
+  const q = document.getElementById("heroSearchInput").value.trim();
+  const type = document.getElementById("heroSearchType").value;
+  const mode = document.getElementById("heroSearchMode").value;
+
+  if (type === "jobs") {
+    document.getElementById("jobKeywordsInput").value = q;
+    if (mode === "remote") {
+      jobMode = "remote";
+      document.querySelectorAll("#jobModePills .pill").forEach(x => x.classList.toggle("active", x.dataset.val === "remote"));
+    }
+    switchView("jobs");
+    if (q) findJobsNow();
+  } else if (type === "tasks") {
+    document.getElementById("taskKeywordsInput").value = q;
+    switchView("tasks");
+    if (q) findTasksNow();
+  } else if (type === "professors") {
+    if (q) document.getElementById("profTopicsInput").value = q;
+    switchView("professors");
+    if (q) findProfessorsNow();
+  } else {
+    document.getElementById("schSearch").value = q;
+    if (["Europe", "North America", "Asia & Middle East"].includes(mode)) {
+      schRegion = mode;
+      document.getElementById("schRegionSelect").value = mode;
+    }
+    renderScholarships();
+    switchView("scholarships");
+  }
+}
+
+function openAuthModal() {
+  document.getElementById("authErrorBox").style.display = "none";
+  document.getElementById("authModal").classList.add("open");
+}
+
+function closeAuthModal() {
+  if (!STATE?.current_user) return; // Require authentication before entering workspace
+  document.getElementById("authModal").classList.remove("open");
+}
+
+async function submitAuth() {
+  const email = document.getElementById("authEmail").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const errEl = document.getElementById("authErrorBox");
+  errEl.style.display = "none";
+
+  try {
+    const res = await api("/api/auth/login", {method: "POST", body: JSON.stringify({email, password})});
+    CSRF_TOKEN = res.csrf_token || res.state?.csrf_token || "";
+    STATE = res.state;
+    document.getElementById("authPassword").value = "";
+    document.getElementById("authModal").classList.remove("open");
+    renderAll();
+    toast(`Welcome, ${res.user.full_name} (${res.user.role.toUpperCase()})!`);
+    if (res.user.role === "admin") {
+      loadAdminOverview();
+    }
+  } catch (err) {
+    errEl.textContent = err.message;
+    errEl.style.display = "block";
+  }
+}
+
+async function changeMyPassword() {
+  const current_password = document.getElementById("secCurPw").value;
+  const new_password = document.getElementById("secNewPw").value;
+  if (!current_password || !new_password) {
+    toast("Enter both current and new passwords.");
+    return;
+  }
+  try {
+    const res = await api("/api/auth/change-password", {
+      method: "POST",
+      body: JSON.stringify({current_password, new_password}),
+    });
+    CSRF_TOKEN = res.csrf_token || CSRF_TOKEN;
+    document.getElementById("secCurPw").value = "";
+    document.getElementById("secNewPw").value = "";
+    toast("Password changed & old sessions revoked!");
+  } catch (err) {
+    toast("Password update failed: " + err.message);
+  }
+}
+
+async function adminCreateUser() {
+  const full_name = document.getElementById("admNewName").value.trim();
+  const email = document.getElementById("admNewEmail").value.trim();
+  const password = document.getElementById("admNewPass").value;
+  const msgEl = document.getElementById("admCreateMsg");
+  msgEl.style.display = "none";
+
+  if (!full_name || !email || !password) {
+    toast("Enter full name, email, and password to add a user.");
+    return;
+  }
+  try {
+    const res = await api("/api/admin/create-user", {
+      method: "POST",
+      body: JSON.stringify({full_name, email, password}),
+    });
+    document.getElementById("admNewName").value = "";
+    document.getElementById("admNewEmail").value = "";
+    document.getElementById("admNewPass").value = "";
+    msgEl.style.display = "block";
+    msgEl.innerHTML = `<strong>User Created!</strong> ${esc(res.created_user.full_name)} (${esc(res.created_user.email)}) can now sign in with their assigned password.`;
+    toast("New user added: " + res.created_user.email);
+    loadAdminOverview();
+  } catch (err) {
+    toast("Create user failed: " + err.message);
+  }
+}
+
+async function logoutNow() {
+  try {
+    const res = await api("/api/auth/logout", {method: "POST", body: JSON.stringify({})});
+    STATE = res.state;
+    switchView("home");
+    renderAll();
+    toast("Signed out cleanly.");
+    openAuthModal("login");
+  } catch (err) {
+    toast("Logout error: " + err.message);
+  }
+}
+
+function openAdminPortal() {
+  switchView("admin");
+}
+
+async function loadAdminOverview() {
+  try {
+    const data = await api("/api/admin/overview");
+    const s = data.summary || {};
+    document.getElementById("admTotalUsers").textContent = s.total_users || 0;
+    document.getElementById("admActiveUsers").textContent = s.active_users || 0;
+    document.getElementById("admUsersCv").textContent = s.users_with_cv || 0;
+    document.getElementById("admViolations").textContent = s.total_violations || 0;
+
+    const tbody = document.getElementById("adminUsersBody");
+    tbody.innerHTML = (data.users || []).map(u => `
+      <tr>
+        <td><strong>${esc(u.full_name)}</strong></td>
+        <td>${esc(u.email)}</td>
+        <td><span class="b ${u.role === 'admin' ? 'b-med' : 'b-eng'}">${esc(u.role.toUpperCase())}</span></td>
+        <td>${u.has_cv ? `<span class="b b-fund">Verified (${esc(u.cv_filename || 'CV')})</span>` : '<span class="b b-deg">No CV yet</span>'}</td>
+        <td>${u.total_actions}</td>
+        <td>${u.violation_count > 0 ? `<span class="b b-med">${u.violation_count} Blocked</span>` : '<span style="color:var(--green);">0</span>'}</td>
+        <td style="font-size:0.78rem;color:var(--muted);">${esc((u.last_active_at || '').replace('T',' ').slice(0,16))}</td>
+        <td>
+          ${u.role !== 'admin' ? `
+            <button class="btn btn-ghost btn-sm" onclick="adminUserAction(${u.id}, '${u.is_active ? 'suspend' : 'activate'}')">${u.is_active ? 'Suspend' : 'Activate'}</button>
+            ${u.has_cv ? `<button class="btn btn-ghost btn-sm" onclick="adminUserAction(${u.id}, 'reset_cv')">Reset CV</button>` : ''}
+          ` : '<span style="font-size:0.75rem;color:var(--muted);">Owner</span>'}
+        </td>
+      </tr>
+    `).join("") || '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No users yet.</td></tr>';
+
+    const vList = document.getElementById("adminViolationsList");
+    vList.innerHTML = (data.violations || []).map(v => `
+      <div class="violation-row">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;">
+          <strong>${esc(v.action)} — ${esc(v.user_email)}</strong>
+          <span style="font-size:0.76rem;color:#fecdd3;">${esc((v.created_at || '').replace('T',' '))}</span>
+        </div>
+        <div>${esc(v.detail)}</div>
+      </div>
+    `).join("") || '<div style="color:var(--muted);font-size:0.86rem;">No policy violations recorded yet. All users are following the own-identity policy.</div>';
+
+    const shEl = document.getElementById("adminSourceHealth");
+    if (shEl && data.source_health) {
+      const sh = data.source_health;
+      const st = sh.by_status || {};
+      const cats = sh.by_category || {};
+      const catPills = Object.entries(cats).map(([k, v]) => `<span class="src-pill">${esc(k.toUpperCase())}: ${v}</span>`).join("");
+      const sampleBad = (sh.sources || []).filter(x => x.health_status === "quarantined" || x.health_status === "degraded").slice(0, 8)
+        .map(x => `<span class="src-pill ${x.health_status === 'quarantined' ? 'bad' : 'warn'}">${esc(x.name)} (${esc(x.health_status)})</span>`).join("");
+      shEl.innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <span class="src-pill ok">Total Registered: ${sh.total_sources || 0}</span>
+          <span class="src-pill ok">Healthy: ${st.healthy || 0}</span>
+          <span class="src-pill warn">Degraded: ${st.degraded || 0}</span>
+          <span class="src-pill bad">Quarantined: ${st.quarantined || 0}</span>
+          <span class="src-pill">DB: ${esc(s.db_backend || 'Connected')}</span>
+        </div>
+        <div class="src-health-grid">${catPills}</div>
+        ${sampleBad ? `<div class="src-health-grid">${sampleBad}</div>` : ""}
+      `;
+    }
+
+    const aList = document.getElementById("adminActivityList");
+    aList.innerHTML = (data.recent_activity || []).slice(0, 30).map(a => `
+      <div class="activity-row">
+        <div>
+          <span class="b ${a.is_violation ? 'b-med' : 'b-deg'}" style="margin-right:6px;">${esc(a.action)}</span>
+          <strong>${esc(a.user_email || 'Guest')}</strong> — ${esc(a.detail)}
+        </div>
+        <span style="color:var(--muted);font-size:0.76rem;">${esc((a.created_at || '').replace('T',' '))}</span>
+      </div>
+    `).join("") || '<div style="color:var(--muted);font-size:0.86rem;">No user activity yet.</div>';
+  } catch (err) {
+    toast("Admin load error: " + err.message);
+  }
+}
+
+async function adminUserAction(userId, action) {
+  try {
+    await api("/api/admin/user-action", {method: "POST", body: JSON.stringify({user_id: userId, action})});
+    toast("Admin action applied: " + action);
+    loadAdminOverview();
+  } catch (err) {
+    toast("Action failed: " + err.message);
+  }
+}
+
+function renderAuthUI() {
+  const u = STATE?.current_user || null;
+  const isAdmin = !!(u && u.role === "admin");
+
+  document.getElementById("navAdminBtn").style.display = isAdmin ? "flex" : "none";
+  document.getElementById("topAdminLink").style.display = isAdmin ? "inline-block" : "none";
+  document.getElementById("topAuthBtn").style.display = u ? "none" : "inline-block";
+  document.getElementById("topLogoutBtn").style.display = u ? "inline-block" : "none";
+
+  const pill = document.getElementById("topUserPill");
+  if (u) {
+    pill.style.display = "inline-flex";
+    pill.textContent = `${u.full_name} (${u.role === "admin" ? "ADMIN" : u.email})`;
+  } else {
+    pill.style.display = "none";
+  }
+
+  // Lock email input on My Profile for regular users
+  const emailInput = document.getElementById("p_email");
+  const lockBanner = document.getElementById("identityLockBanner");
+  const lockTag = document.getElementById("emailLockTag");
+  if (u && u.role !== "admin") {
+    emailInput.readOnly = true;
+    emailInput.style.opacity = "0.75";
+    lockBanner.style.display = "block";
+    lockTag.textContent = "(Locked to your registered email)";
+  } else {
+    emailInput.readOnly = false;
+    emailInput.style.opacity = "1";
+    lockBanner.style.display = "none";
+    lockTag.textContent = "";
+  }
+}
+
+async function loadState() {
+  try {
+    STATE = await api("/api/state");
+    selectedCountries = new Set((STATE.profile?.targets?.countries_iso2) || ["DE","GB","US","CA","AU","JP"]);
+    renderAll();
+    if (!STATE.current_user) {
+      openAuthModal("login");
+    }
+  } catch (err) {
+    toast("Error loading app state: " + err.message);
+  }
+}
+
+function renderAll() {
+  if (!STATE) return;
+  const sch = STATE.scholarships || [];
+  const prof = STATE.professors || [];
+  const jobs = STATE.jobs || [];
+  const tasks = STATE.tasks || [];
+  const p = STATE.profile?.personal || {};
+
+  document.getElementById("serverTime").textContent = "Live · " + (STATE.server_time || "").slice(11, 16);
+  document.getElementById("navSchCount").textContent = sch.length;
+  document.getElementById("navProfCount").textContent = prof.length;
+  const gEl = document.getElementById("navGrantCount");
+  if (gEl) gEl.textContent = (STATE.grants || []).length;
+  const cEl = document.getElementById("navConfCount");
+  if (cEl) cEl.textContent = (STATE.conferences || []).length;
+  document.getElementById("navJobCount").textContent = jobs.length;
+  document.getElementById("navTaskCount").textContent = tasks.length;
+
+  const engCnt = sch.filter(s => (s.fields || []).includes("engineering")).length;
+  const medCnt = sch.filter(s => (s.fields || []).includes("medical")).length;
+  const appliedCnt = sch.filter(s => s.status === "applied").length
+    + prof.filter(x => x.status === "emailed" || x.status === "replied").length
+    + jobs.filter(j => j.status === "applied" || j.status === "interview").length
+    + tasks.filter(t => t.status === "completed" || t.status === "paid").length;
+
+  document.getElementById("kpiEng").textContent = engCnt;
+  document.getElementById("kpiMed").textContent = medCnt;
+  document.getElementById("kpiProf").textContent = prof.length;
+  document.getElementById("kpiJobs").textContent = jobs.length;
+  document.getElementById("kpiTasks").textContent = tasks.length;
+  document.getElementById("kpiDone").textContent = appliedCnt;
+
+  const profileDone = !!(p.first_name && p.first_name !== "YourFirstName" && p.email && !p.email.includes("example.com"));
+  const steps = [
+    {done: profileDone, num: "Step 01", title: "Complete Profile", desc: profileDone ? "Saved & synced across app" : "Add name, GPA, CV & goals", view: "profile"},
+    {done: sch.length > 0, num: "Step 02", title: "Scholarships", desc: `${sch.length} Engineering & Medical awards`, view: "scholarships"},
+    {done: prof.length > 0, num: "Step 03", title: "Professor Emails", desc: `${prof.length} paper-specific drafts ready`, view: "professors"},
+    {done: jobs.length > 0, num: "Step 04", title: "Remote Jobs & CV", desc: `${jobs.length} live jobs across 35+ sites`, view: "jobs"},
+    {done: tasks.length > 0, num: "Step 05", title: "Task-Based Work", desc: `${tasks.length} paid bounties & client gigs`, view: "tasks"},
+  ];
+  document.getElementById("checklist").innerHTML = steps.map(s => `
+    <div class="step-card ${s.done ? 'done' : ''}" onclick="switchView('${s.view}')">
+      <div class="step-num">${s.done ? '&#10003; Ready' : s.num}</div>
+      <h4>${s.title}</h4>
+      <p>${s.desc}</p>
+    </div>
+  `).join("");
+
+  renderAuthUI();
+  renderGlobeTimeline();
+  renderScholarships();
+  renderCountryPills();
+  renderProfessors();
+  renderGrants();
+  renderConferences();
+  renderCvBanner();
+  renderJobs();
+  renderTasks();
+  renderAutofill();
+  populateProfileForm();
+}
+
+function renderMatchDrawer(mb) {
+  if (!mb) return "";
+  const ms = (mb.matched_skills || []).length ? mb.matched_skills.join(", ") : "Broad fit";
+  const miss = (mb.missing_keywords || []).length ? mb.missing_keywords.join(", ") : "None flagged";
+  const reasons = (mb.reasons || []).map(r => `&bull; ${esc(r)}`).join(" &nbsp; ");
+  return `
+    <details class="match-drawer">
+      <summary>&#9889; Match Breakdown &amp; Fit Details &#9662;</summary>
+      <div class="match-drawer-body">
+        <div><strong>Matched Skills / Fields:</strong> ${esc(ms)}</div>
+        <div><strong>Keywords to Add / Check:</strong> ${esc(miss)}</div>
+        <div><strong>Degree / Level Fit:</strong> ${esc(mb.degree_fit || "Open")} &nbsp;|&nbsp; <strong>Location:</strong> ${esc(mb.location_fit || "Global")}</div>
+        ${reasons ? `<div style="color:#a7f3d0;">${reasons}</div>` : ""}
+      </div>
+    </details>
+  `;
+}
+
+function renderScholarships() {
+  const q = document.getElementById("schSearch").value.trim().toLowerCase();
+  const list = (STATE.scholarships || []).filter(s => {
+    if (schField !== "ALL") {
+      const fLow = (s.fields || []).map(x => String(x).toLowerCase());
+      const okF = fLow.includes(schField) || (schField === "engineering_cs" && fLow.includes("engineering")) || (schField === "medicine_health" && fLow.includes("medical"));
+      if (!okF) return false;
+    }
+    if (schFund !== "ALL" && (s.funding_level || "fully_funded") !== schFund) return false;
+    if (schDeg !== "ALL") {
+      const dLow = (s.degrees || []).map(x => String(x).toLowerCase());
+      const okD = dLow.includes(schDeg) || (schDeg === "fellowship" && dLow.includes("medical_fellowship"));
+      if (!okD) return false;
+    }
+    if (schRegion !== "ALL" && s.region !== schRegion && s.region !== "Global") return false;
+    if (schStatus !== "ALL" && s.status !== schStatus) return false;
+    if (!matchesDateFilter(s.deadline_at || s.published_at || STATE.server_time, schDateDays, "schDateFrom", "schDateTo")) return false;
+    if (q) {
+      const hay = [s.title, s.provider, s.country, s.region, s.stipend_or_coverage, s.summary, s.eligibility, s.citizenship_notes || "", (s.fields || []).join(" ")].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  window._scholarships = list;
+  document.getElementById("schCountBar").textContent = `Showing ${list.length} of ${(STATE.scholarships || []).length} worldwide all-faculty scholarships`;
+  const el = document.getElementById("schList");
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No scholarships match your filter. Click "SCAN" or choose "All Faculties".</div>';
+    return;
+  }
+
+  const facLabels = STATE.faculties || {};
+  el.innerHTML = list.map((s, idx) => {
+    const fBadges = (s.fields || []).filter(f => (f !== "engineering" && f !== "medical") || (s.fields || []).length <= 2).slice(0, 4)
+      .map(f => `<span class="b ${f.includes('med') ? 'b-med' : 'b-eng'}">${esc(facLabels[f] || f.replace(/_/g, " "))}</span>`).join("");
+    const dBadges = (s.degrees || []).slice(0, 4).map(d => `<span class="b b-deg">${esc(d.replace("_", " ").toUpperCase())}</span>`).join("");
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b b-fund">${esc(s.funding_type)}</span>
+          ${fBadges}${dBadges}
+          <span class="b b-loc">${esc(s.country)} · ${esc(s.region)}</span>
+        </div>
+        <h3><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></h3>
+        <p class="desc">${esc(s.summary)}</p>
+        <div class="meta-grid">
+          <div class="mbox"><strong>Stipend &amp; Coverage</strong>${esc(s.stipend_or_coverage)}</div>
+          <div class="mbox"><strong>Deadlines</strong>${esc(s.deadline_info)}${s.deadline_at ? ` (${esc(s.deadline_at)})` : ""}</div>
+          <div class="mbox"><strong>Eligibility &amp; Citizenship</strong>${esc(s.citizenship_notes || s.eligibility)}</div>
+        </div>
+        ${renderMatchDrawer(s.match_breakdown)}
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyScholarship(${idx}, 'portal')">Open Official Portal &rarr;</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyScholarship(${idx}, 'autofill')">Auto-Fill Portal</button>
+          <select class="status-select" onchange="updateStatus('scholarship','${esc(s.fingerprint)}', this.value)">
+            <option value="saved" ${s.status==='saved'?'selected':''}>Status: Saved</option>
+            <option value="in_progress" ${s.status==='in_progress'?'selected':''}>Status: In Progress</option>
+            <option value="applied" ${s.status==='applied'?'selected':''}>Status: Applied</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderGrants() {
+  const el = document.getElementById("grantList");
+  if (!el) return;
+  const q = (document.getElementById("grantSearch")?.value || "").trim().toLowerCase();
+  const list = (STATE.grants || []).filter(g => {
+    if (grantField !== "ALL" && !(g.fields || []).includes(grantField)) return false;
+    if (grantStatus !== "ALL" && g.status !== grantStatus) return false;
+    if (!matchesDateFilter(g.deadline_at || g.published_at || "", grantDateDays, "grantDateFrom", "grantDateTo")) return false;
+    if (q) {
+      const hay = [g.title, g.funder, g.country, g.region, g.grant_type, g.amount_info, g.summary, (g.fields || []).join(" ")].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById("grantCountBar").textContent = `Showing ${list.length} of ${(STATE.grants || []).length} research grants, funded labs & fellowships`;
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No grants loaded yet. Click <strong>"Refresh Grants &amp; Funders"</strong> above to load live NSF/NIH/OpenAlex funders &amp; global fellowships!</div>';
+    return;
+  }
+  const facLabels = STATE.faculties || {};
+  el.innerHTML = list.map(g => {
+    const fBadges = (g.fields || []).slice(0, 3).map(f => `<span class="b b-bio">${esc(facLabels[f] || f.replace(/_/g, " "))}</span>`).join("");
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b b-fund">${esc(g.grant_type)}</span>
+          ${fBadges}
+          <span class="b b-loc">${esc(g.country)} · ${esc(g.region)}</span>
+          <span class="b b-deg">${esc(g.source_name)}</span>
+        </div>
+        <h3><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">${esc(g.title)}</a></h3>
+        <p class="desc">${esc(g.summary)}</p>
+        <div class="meta-grid">
+          <div class="mbox"><strong>Funder / Host</strong>${esc(g.funder)}</div>
+          <div class="mbox"><strong>Funding / Amount</strong>${esc(g.amount_info)}</div>
+          <div class="mbox"><strong>Deadline &amp; Eligibility</strong>${g.deadline_at ? `Deadline: ${esc(g.deadline_at)} · ` : ""}${esc(g.eligibility)}</div>
+        </div>
+        ${renderMatchDrawer(g.match_breakdown)}
+        <div class="card-actions">
+          <a class="btn btn-primary btn-sm" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Open Official Call &rarr;</a>
+          <select class="status-select" onchange="updateStatus('grant','${esc(g.fingerprint)}', this.value)">
+            <option value="saved" ${g.status==='saved'?'selected':''}>Status: Saved</option>
+            <option value="in_progress" ${g.status==='in_progress'?'selected':''}>Status: In Progress</option>
+            <option value="applied" ${g.status==='applied'?'selected':''}>Status: Applied</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderConferences() {
+  const el = document.getElementById("confList");
+  if (!el) return;
+  const q = (document.getElementById("confSearch")?.value || "").trim().toLowerCase();
+  const list = (STATE.conferences || []).filter(c => {
+    if (confField !== "ALL" && !(c.fields || []).includes(confField)) return false;
+    if (confType !== "ALL" && (c.event_type || "conference") !== confType) return false;
+    if (confFormat !== "ALL" && (c.format_mode || "hybrid") !== confFormat) return false;
+    if (confStatus !== "ALL" && c.status !== confStatus) return false;
+    if (!matchesDateFilter(c.start_date || c.published_at || "", confDateDays, "confDateFrom", "confDateTo")) return false;
+    if (q) {
+      const hay = [c.title, c.organizer, c.city_country, c.region, c.event_type, c.format_mode, c.funding_or_fee, c.summary, (c.fields || []).join(" ")].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  document.getElementById("confCountBar").textContent = `Showing ${list.length} of ${(STATE.conferences || []).length} worldwide conferences, seminars & summits`;
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No conferences or seminars match your filter. Click <strong>"Refresh Global Events"</strong> above to fetch live worldwide events!</div>';
+    return;
+  }
+  const facLabels = STATE.faculties || {};
+  el.innerHTML = list.map(c => {
+    const fBadges = (c.fields || []).slice(0, 3).map(f => `<span class="b b-bio">${esc(facLabels[f] || f.replace(/_/g, " "))}</span>`).join("");
+    const fmtLabel = (c.format_mode || "hybrid").replace("_", " ").toUpperCase();
+    const fmtCls = c.format_mode === "online" ? "b-fund" : (c.format_mode === "hybrid" ? "b-eng" : "b-deg");
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b b-med">${esc((c.event_type || "conference").toUpperCase())}</span>
+          <span class="b ${fmtCls}">${esc(fmtLabel)}</span>
+          ${fBadges}
+          <span class="b b-loc">${esc(c.city_country)}</span>
+        </div>
+        <h3><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.title)}</a></h3>
+        <p class="desc">${esc(c.summary)}</p>
+        <div class="meta-grid">
+          <div class="mbox"><strong>Organizer &amp; Source</strong>${esc(c.organizer)} · ${esc(c.source_name)}</div>
+          <div class="mbox"><strong>Dates &amp; CFP</strong>${c.start_date ? `Starts: ${esc(c.start_date)}` : "Rolling / Ongoing"}${c.cfp_deadline ? ` · CFP: ${esc(c.cfp_deadline)}` : ""}</div>
+          <div class="mbox"><strong>Registration / Grants</strong>${esc(c.funding_or_fee)}</div>
+        </div>
+        ${renderMatchDrawer(c.match_breakdown)}
+        <div class="card-actions">
+          <a class="btn btn-primary btn-sm" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Open Event Portal &rarr;</a>
+          <select class="status-select" onchange="updateStatus('conference','${esc(c.fingerprint)}', this.value)">
+            <option value="saved" ${c.status==='saved'?'selected':''}>Status: Saved</option>
+            <option value="in_progress" ${c.status==='in_progress'?'selected':''}>Status: In Progress</option>
+            <option value="registered" ${c.status==='registered'?'selected':''}>Status: Registered</option>
+            <option value="submitted" ${c.status==='submitted'?'selected':''}>Status: Paper Submitted</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderCountryPills() {
+  const cMap = STATE.countries || {};
+  const featured = ["DE","GB","US","CA","AU","JP","KR","CN","SE","CH","NL","IT","TR","SA","AE","NZ","HU"];
+  const el = document.getElementById("profCountryPills");
+  el.innerHTML = `<span class="flbl">Countries:</span>` + featured.map(code => {
+    const active = selectedCountries.has(code) ? "active" : "";
+    return `<button class="pill ${active}" onclick="toggleCountry('${code}')">${esc(cMap[code] || code)}</button>`;
+  }).join("");
+  const topicsEl = document.getElementById("profTopicsInput");
+  if (!topicsEl.value && STATE.profile?.targets?.research_topics) {
+    topicsEl.value = STATE.profile.targets.research_topics.join(", ");
+  }
+}
+
+function toggleCountry(code) {
+  if (selectedCountries.has(code)) selectedCountries.delete(code);
+  else selectedCountries.add(code);
+  renderCountryPills();
+}
+
+function renderProfessors() {
+  const q = document.getElementById("profSearch").value.trim().toLowerCase();
+  const list = (STATE.professors || []).filter(p => {
+    if (profTrack !== "ALL" && p.field_tag !== profTrack) return false;
+    const topYear = Number((p.recent_papers && p.recent_papers[0] && p.recent_papers[0].year) || 0);
+    if (profDateMode !== "ALL") {
+      const minYr = Number(profDateMode);
+      if (minYr && topYear < minYr) return false;
+    }
+    const pFrom = document.getElementById("profDateFrom")?.value || "";
+    const pTo = document.getElementById("profDateTo")?.value || "";
+    if (pFrom || pTo) {
+      const refDate = topYear ? `${topYear}-06-01` : (p.discovered_at || "");
+      if (!matchesDateFilter(refDate, "ALL", "profDateFrom", "profDateTo")) return false;
+    }
+    if (q) {
+      const pTxt = (p.recent_papers || []).map(x => x.title + " " + x.venue).join(" ");
+      const hay = [p.name, p.institution, p.country_name, p.matched_topic, pTxt].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("profCountBar").textContent = `Showing ${list.length} of ${(STATE.professors || []).length} matched university & medical professors`;
+  const el = document.getElementById("profList");
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No professors yet for this filter. Enter a research topic above and click "MATCH &amp; DRAFT".</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(p => {
+    const fCls = p.field_tag === "medical" ? "b-med" : (p.field_tag === "biomedical" ? "b-bio" : "b-eng");
+    const papersHtml = (p.recent_papers || []).slice(0, 2).map(pp =>
+      `<div>&bull; <a style="color:#93c5fd;" href="${esc(pp.doi_url || p.openalex_id)}" target="_blank" rel="noopener noreferrer">${esc(pp.title)}</a> <span style="color:var(--muted);">(${esc(pp.venue)}, ${pp.year})</span></div>`
+    ).join("");
+    const emlName = p.eml_path ? p.eml_path.split(/[\\/]/).pop() : "";
+    const fp = esc(p.fingerprint);
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b ${fCls}">${esc(p.field_tag.replace(/_/g, " ").toUpperCase())}</span>
+          <span class="b b-deg">Topic: ${esc(p.matched_topic)}</span>
+          <span class="b b-deg">h-index: ${p.h_index} · Citations: ${Number(p.cited_by_count).toLocaleString()}</span>
+          ${p.open_access_count ? `<span class="b b-fund">OA Papers: ${p.open_access_count}</span>` : ""}
+          ${p.citation_verified !== false ? `<span class="b b-fund">Citation Grounded &#10003;</span>` : ""}
+          <span class="b b-loc">${esc(p.country_name)}</span>
+        </div>
+        <h3>Prof. ${esc(p.name)} — ${esc(p.institution)}</h3>
+        <div class="meta-grid">
+          <div class="mbox"><strong>Recent Matching Publication(s)</strong>${papersHtml || "OpenAlex Profile"}</div>
+          ${(p.coauthor_cluster || []).length ? `<div class="mbox"><strong>Lab / Co-Author Cluster</strong>${esc(p.coauthor_cluster.join(", "))}</div>` : ""}
+        </div>
+        <div class="email-studio">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <label style="margin:0;">Custom Email Subject (editable)</label>
+            <select class="status-select" onchange="switchProfTemplate('${fp}', this.value)" title="Switch degree template">
+              <option value="phd" ${(p.email_template||'phd')==='phd'?'selected':''}>Template: PhD Cold Email</option>
+              <option value="masters" ${p.email_template==='masters'?'selected':''}>Template: Master's Thesis</option>
+              <option value="postdoc_ra" ${p.email_template==='postdoc_ra'?'selected':''}>Template: Postdoc / RA</option>
+              <option value="visiting" ${p.email_template==='visiting'?'selected':''}>Template: Visiting Researcher</option>
+            </select>
+          </div>
+          <input class="input" id="subj_${fp}" value="${esc(p.email_subject)}" style="margin-bottom:9px;">
+          <label>Custom Research Email Body (editable)</label>
+          <textarea id="body_${fp}">${esc(p.email_body)}</textarea>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn-primary btn-sm" id="gmail_${fp}" href="${esc(p.gmail_compose_url)}" target="_blank" rel="noopener noreferrer">Open in Gmail &rarr;</a>
+          <button class="btn btn-white btn-sm" onclick="copyEmailDraft('${fp}')">Copy Email</button>
+          <button class="btn btn-ghost btn-sm" onclick="saveEditedEmail('${fp}')">Save Edits</button>
+          ${p.followup_day7 ? `<button class="btn btn-ghost btn-sm" onclick="copyFollowup('${fp}', 7)">Copy Day-7 Follow-Up</button>` : ""}
+          ${p.followup_day14 ? `<button class="btn btn-ghost btn-sm" onclick="copyFollowup('${fp}', 14)">Copy Day-14 Follow-Up</button>` : ""}
+          ${emlName ? `<a class="btn btn-ghost btn-sm" href="/api/download-eml?file=${encodeURIComponent(emlName)}">Download .eml</a>` : ""}
+          <a class="btn btn-ghost btn-sm" href="${esc(p.faculty_search_url)}" target="_blank" rel="noopener noreferrer">Find Official Email</a>
+          <select class="status-select" onchange="updateStatus('professor','${fp}', this.value)">
+            <option value="drafted" ${p.status==='drafted'?'selected':''}>Status: Drafted</option>
+            <option value="emailed" ${p.status==='emailed'?'selected':''}>Status: Emailed</option>
+            <option value="replied" ${p.status==='replied'?'selected':''}>Status: Replied</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function buildJobCoverNote(job) {
+  const p = STATE.profile?.personal || {};
+  const a = STATE.profile?.academics || {};
+  const r = STATE.profile?.research_profile || {};
+  const name = [p.first_name, p.last_name].filter(Boolean).join(" ") || "Applicant";
+  return `Hi ${job.company || "Hiring"} Team,\n\nI am excited to apply for the ${job.title} role. I hold a ${a.current_degree || "relevant degree"} from ${a.university || "my university"} with hands-on experience in ${r.key_skills || "digital delivery and engineering"}.\n\nRecently, ${r.notable_project || "I delivered impactful remote projects"}. I would love the opportunity to contribute to ${job.company || "your team"} and share my CV and portfolio.\n\nBest regards,\n${name}\n${p.email || ""}`.trim();
+}
+
+function renderJobs() {
+  const q = document.getElementById("jobSearch").value.trim().toLowerCase();
+  const list = (STATE.jobs || []).filter(j => {
+    if (jobTrack !== "ALL" && j.track !== jobTrack) return false;
+    if (jobMode === "remote" && !j.is_remote) return false;
+    if (jobMode === "visa" && !j.visa_friendly) return false;
+    if (jobStatus !== "ALL" && j.status !== jobStatus) return false;
+    if (!matchesDateFilter(j.published_at, jobDateDays, "jobDateFrom", "jobDateTo")) return false;
+    if (q) {
+      const hay = [j.title, j.company, j.location, j.salary, j.summary, j.source_name, j.track].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  window._jobs = list;
+  document.getElementById("jobCountBar").textContent = `Showing ${list.length} of ${(STATE.jobs || []).length} live jobs across 105+ worldwide boards`;
+  const el = document.getElementById("jobList");
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No jobs match your filter. Click <strong>"Refresh All 35+ Sites"</strong> or upload your CV above!</div>';
+    return;
+  }
+
+  el.innerHTML = list.map((j, idx) => {
+    const tCls = j.track === "medical" ? "b-med"
+      : (j.track === "marketing" ? "b-fund"
+      : (j.track === "design" || j.track === "research" ? "b-bio"
+      : (j.track === "internship" ? "b-fund" : "b-eng")));
+    const tLabel = {
+      engineering: "Engineering & Tech",
+      medical: "Medical & Health",
+      marketing: "Marketing & Social",
+      design: "Design & Creative",
+      business_finance: "Business & Finance",
+      support_ops: "Support, Admin & HR",
+      education_legal: "Education, Legal & Writing",
+      trades_field: "Logistics, Hospitality & Trades",
+      research: "Research / RA",
+      internship: "Internship / Grad",
+      general: "General / Worldwide",
+    }[j.track] || j.track;
+    const cvChips = (j.cv_matched_skills || []).length
+      ? `<div class="cv-chips"><span style="font-size:0.73rem;color:var(--muted);margin-right:4px;">Matches your CV:</span>${j.cv_matched_skills.map(sk => `<span class="cv-chip">${esc(sk)}</span>`).join("")}</div>`
+      : "";
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b ${tCls}">${esc(tLabel)}</span>
+          ${j.is_remote ? '<span class="b b-fund">Remote</span>' : ''}
+          ${j.visa_friendly ? '<span class="b b-bio">Worldwide / Visa-Friendly</span>' : ''}
+          <span class="b b-deg">Match: ${j.match_score}/100</span>
+          <span class="b b-loc">${esc(j.location)}</span>
+        </div>
+        <h3><a href="${esc(j.url)}" target="_blank" rel="noopener noreferrer">${esc(j.title)}</a></h3>
+        <p class="desc">${esc(j.summary)}</p>
+        ${cvChips}
+        <div class="meta-grid" style="margin-top:10px;">
+          <div class="mbox"><strong>Company / Org</strong>${esc(j.company)}</div>
+          <div class="mbox"><strong>Salary / Pay</strong>${esc(j.salary)}</div>
+          <div class="mbox"><strong>Source &amp; Posted</strong>${esc(j.source_name)}${j.published_at ? ' · ' + esc(j.published_at) : ''}</div>
+        </div>
+        ${renderMatchDrawer(j.match_breakdown)}
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyJob(${idx}, 'portal')">Apply on Portal &rarr;</button>
+          <button class="btn btn-ghost btn-sm" onclick="applyJob(${idx}, 'autofill')">Auto-Fill Portal</button>
+          <button class="btn btn-white btn-sm" onclick="copyRaw(buildJobCoverNote(window._jobs[${idx}]), 'Tailored cover note copied!')">Copy Cover Note</button>
+          <select class="status-select" onchange="updateStatus('job','${esc(j.fingerprint)}', this.value)">
+            <option value="saved" ${j.status==='saved'?'selected':''}>Status: Saved</option>
+            <option value="in_progress" ${j.status==='in_progress'?'selected':''}>Status: In Progress</option>
+            <option value="applied" ${j.status==='applied'?'selected':''}>Status: Applied</option>
+            <option value="interview" ${j.status==='interview'?'selected':''}>Status: Interview</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function buildTaskPitch(task) {
+  const p = STATE.profile?.personal || {};
+  const r = STATE.profile?.research_profile || {};
+  const name = [p.first_name, p.last_name].filter(Boolean).join(" ") || "Applicant";
+  return `Hi team,\n\nI saw your task/project "${task.title}" on ${task.platform} and can deliver this quickly and reliably. My key skills include ${r.key_skills || "digital delivery, research, and engineering"}.\n\nI can start immediately and share examples of completed work right away.\n\nBest,\n${name}\n${p.email || ""}`.trim();
+}
+
+function renderTasks() {
+  const q = document.getElementById("taskSearch").value.trim().toLowerCase();
+  const list = (STATE.tasks || []).filter(t => {
+    if (taskCat !== "ALL" && t.category !== taskCat) return false;
+    if (taskStatus !== "ALL" && t.status !== taskStatus) return false;
+    if (!matchesDateFilter(t.published_at, taskDateDays, "taskDateFrom", "taskDateTo")) return false;
+    if (q) {
+      const hay = [t.title, t.platform, t.payout, t.location, t.summary, t.category].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  window._tasks = list;
+  document.getElementById("taskCountBar").textContent = `Showing ${list.length} of ${(STATE.tasks || []).length} paid tasks, bounties & gigs`;
+  const el = document.getElementById("taskList");
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No tasks match your filter. Click <strong>"Refresh Tasks"</strong> above to fetch live bounties &amp; client gigs!</div>';
+    return;
+  }
+
+  const catLabels = {
+    freelance_gig: "All-Field Freelance Gig",
+    business_admin: "Business, Finance & Admin",
+    translation_writing: "Translation, Tutoring & Writing",
+    coding_bounty: "Coding Bounty",
+    content_social: "Content, Design & Social",
+    ai_microtask: "AI & Micro-Task",
+    qa_testing: "QA & UX Testing",
+  };
+  el.innerHTML = list.map((t, idx) => {
+    const cCls = t.category === "coding_bounty" ? "b-bio"
+      : (t.category === "content_social" ? "b-fund"
+      : (t.category === "qa_testing" ? "b-med" : "b-eng"));
+    return `
+      <article class="card">
+        <div class="badges">
+          <span class="b ${cCls}">${esc(catLabels[t.category] || t.category)}</span>
+          ${t.is_verified_platform ? '<span class="b b-fund">Verified Platform</span>' : '<span class="b b-deg">Live Client Task</span>'}
+          <span class="b b-deg">Score: ${t.match_score}/100</span>
+          <span class="b b-loc">${esc(t.location)}</span>
+        </div>
+        <h3><a href="${esc(t.url)}" target="_blank" rel="noopener noreferrer">${esc(t.title)}</a></h3>
+        <p class="desc">${esc(t.summary)}</p>
+        <div class="meta-grid">
+          <div class="mbox"><strong>Payout / Rate</strong>${esc(t.payout)}</div>
+          <div class="mbox"><strong>Platform / Source</strong>${esc(t.platform)}${t.published_at ? ' · ' + esc(t.published_at) : ''}${t.trust_note ? ' · ' + esc(t.trust_note) : ''}</div>
+        </div>
+        ${renderMatchDrawer(t.match_breakdown)}
+        <div class="card-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyTask(${idx}, 'portal')">Start / Apply Task &rarr;</button>
+          <button class="btn btn-white btn-sm" onclick="copyRaw(buildTaskPitch(window._tasks[${idx}]), 'Task pitch copied!')">Copy Quick Pitch</button>
+          <select class="status-select" onchange="updateStatus('task','${esc(t.fingerprint)}', this.value)">
+            <option value="saved" ${t.status==='saved'?'selected':''}>Status: Saved</option>
+            <option value="in_progress" ${t.status==='in_progress'?'selected':''}>Status: In Progress</option>
+            <option value="completed" ${t.status==='completed'?'selected':''}>Status: Completed</option>
+            <option value="paid" ${t.status==='paid'?'selected':''}>Status: Paid</option>
+          </select>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function renderCvBanner() {
+  const cv = STATE.cv_analysis || {};
+  const hasCv = !!STATE.has_cv && (cv.filename || (cv.skills && cv.skills.length));
+  const statusEl = document.getElementById("cvStatusText");
+  const rematchBtn = document.getElementById("btnRematchCv");
+  const insightsEl = document.getElementById("cvInsights");
+  const dropzoneEl = document.getElementById("cvDropzone");
+
+  if (!hasCv) {
+    statusEl.textContent = "Drop your CV (PDF, DOCX, or TXT) — the bot extracts your skills, saves it to your profile, and finds relative remote jobs automatically.";
+    rematchBtn.style.display = "none";
+    insightsEl.style.display = "none";
+    dropzoneEl.style.display = "block";
+    return;
+  }
+
+  statusEl.innerHTML = `<strong>CV Active:</strong> ${esc(cv.filename || "Uploaded CV")} · Level: <strong>${esc(cv.experience_level || "Detected")}</strong> · Synced for applications &amp; emails.`;
+  rematchBtn.style.display = "inline-flex";
+  dropzoneEl.style.display = "none";
+  insightsEl.style.display = "block";
+
+  const roles = (cv.inferred_roles || []).map(r => `<span class="b b-eng">${esc(r)}</span>`).join("");
+  const skills = (cv.skills || []).slice(0, 14).map(s => `<span class="cv-chip">${esc(s)}</span>`).join("");
+  insightsEl.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:7px;">
+      <span style="font-size:0.72rem;color:#93c5fd;text-transform:uppercase;font-weight:700;letter-spacing:0.08em;">Best-Fit Remote Roles:</span>
+      ${roles || '<span class="b b-deg">General Remote</span>'}
+    </div>
+    ${skills ? `<div class="cv-chips"><span style="font-size:0.72rem;color:#93c5fd;text-transform:uppercase;font-weight:700;margin-right:4px;">Extracted CV Skills:</span>${skills}</div>` : ""}
+  `;
+}
+
+function togglePasteCv() {
+  const box = document.getElementById("cvPasteBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+}
+
+function applyScholarship(idx, mode) {
+  const item = (window._scholarships || [])[idx];
+  if (item) applyWithCvCheck(item.url, mode, item.title);
+}
+function applyJob(idx, mode) {
+  const item = (window._jobs || [])[idx];
+  if (item) applyWithCvCheck(item.url, mode, item.title);
+}
+function applyTask(idx, mode) {
+  const item = (window._tasks || [])[idx];
+  if (item) applyWithCvCheck(item.url, mode, item.title);
+}
+
+function applyWithCvCheck(url, mode, title) {
+  if (!STATE || !STATE.has_cv) {
+    pendingApplyAction = {url, mode, title};
+    document.getElementById("modalPromptDesc").innerHTML =
+      `You are applying for <strong>${esc(title)}</strong>. Upload your CV first so we can save it to your profile AND immediately find relative <strong>remote jobs</strong> matching your skills!`;
+    document.getElementById("cvApplyModal").classList.add("open");
+    return;
+  }
+  executeApplyAction({url, mode});
+}
+
+function executeApplyAction(action) {
+  if (!action) return;
+  if (action.mode === "autofill") quickAutofill(action.url);
+  else window.open(action.url, "_blank", "noopener,noreferrer");
+}
+
+function closeCvModal() {
+  document.getElementById("cvApplyModal").classList.remove("open");
+  pendingApplyAction = null;
+}
+
+function skipCvAndContinue() {
+  const act = pendingApplyAction;
+  closeCvModal();
+  executeApplyAction(act);
+}
+
+function handleCvFileSelected(file, fromModal) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => runCvRemoteMatch({filename: file.name, content_base64: reader.result}, fromModal);
+  reader.readAsDataURL(file);
+}
+
+function submitPastedCv(fromModal) {
+  const text = document.getElementById(fromModal ? "modalCvPaste" : "cvPasteTextarea").value.trim();
+  if (!text) { toast("Please choose a CV file or paste your CV text first!"); return; }
+  runCvRemoteMatch({cv_text: text, filename: "Pasted_CV.txt"}, fromModal);
+}
+
+function rematchFromSavedCv() { runCvRemoteMatch({}, false); }
+
+async function runCvRemoteMatch(payload, fromModal) {
+  if (!STATE?.current_user) {
+    if (fromModal) document.getElementById("cvApplyModal").classList.remove("open");
+    toast("Please sign in first to upload your personal CV!");
+    openAuthModal("login");
+    return;
+  }
+  if (fromModal) document.getElementById("cvApplyModal").classList.remove("open");
+  setBusy(true, "Reading your CV, extracting skills, and matching live remote jobs across 35+ boards...");
+  try {
+    const res = await api("/api/cv-match-jobs", {method: "POST", body: JSON.stringify(payload)});
+    STATE = res.state;
+    if (Array.isArray(res.results)) STATE.jobs = res.results;
+    jobTrack = "ALL"; jobMode = "remote"; jobStatus = "ALL";
+    document.getElementById("jobSearch").value = "";
+    document.getElementById("jobKeywordsInput").value = (res.analysis?.inferred_roles || []).slice(0, 2).join(", ");
+    document.querySelectorAll("#jobTrackPills .pill").forEach(x => x.classList.toggle("active", x.dataset.val === "ALL"));
+    document.querySelectorAll("#jobModePills .pill").forEach(x => x.classList.toggle("active", x.dataset.val === "remote"));
+    document.getElementById("cvPasteBox").style.display = "none";
+    renderAll();
+    switchView("jobs");
+    toast(`CV matched! Found ${res.found} remote jobs tailored to your skills.`);
+    if (fromModal && pendingApplyAction) {
+      const act = pendingApplyAction;
+      pendingApplyAction = null;
+      executeApplyAction(act);
+    }
+  } catch (err) {
+    toast("CV match error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+["cvDropzone", "modalCvDropzone"].forEach(id => {
+  const dz = document.getElementById(id);
+  if (!dz) return;
+  dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+  dz.addEventListener("drop", e => {
+    e.preventDefault(); dz.classList.remove("dragover");
+    const file = e.dataTransfer?.files?.[0];
+    if (file) handleCvFileSelected(file, id === "modalCvDropzone");
+  });
+});
+
+function renderAutofill() {
+  document.getElementById("bookmarkletLink").setAttribute("href", STATE.bookmarklet_href || "#");
+  const fp = STATE.flat_profile || {};
+  document.getElementById("copyProfileGrid").innerHTML = Object.entries(fp).filter(([_, v]) => v).map(([k, v]) => `
+    <div class="copy-card">
+      <div>
+        <div class="ck">${esc(k.replace(/_/g, " "))}</div>
+        <div class="cv">${esc(v.length > 96 ? v.slice(0, 96) + "..." : v)}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick='copyRaw(${JSON.stringify(v)}, "Copied ${esc(k)}!")'>Copy</button>
+    </div>
+  `).join("");
+}
+
+function populateProfileForm() {
+  const pr = STATE.profile || {};
+  const p = pr.personal || {}, a = pr.academics || {}, t = pr.targets || {}, r = pr.research_profile || {}, d = pr.documents || {};
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
+  set("p_first_name", p.first_name); set("p_last_name", p.last_name); set("p_email", p.email);
+  set("p_phone", p.phone); set("p_dob", p.date_of_birth); set("p_nationality", p.nationality);
+  set("p_country", p.country_of_residence); set("p_city", p.city); set("p_address", p.address);
+  set("p_postal", p.postal_code); set("p_linkedin", p.linkedin); set("p_portfolio", p.github_or_portfolio);
+  set("a_degree", a.current_degree); set("a_university", a.university); set("a_major", a.major);
+  set("a_gpa", a.gpa); set("a_scale", a.gpa_scale); set("a_grad_year", a.graduation_year);
+  set("a_eng_test", a.english_test); set("a_eng_score", a.english_score);
+  set("a_gre", a.gre_score); set("a_mcat", a.mcat_or_medical_exam);
+  set("t_topics", (t.research_topics || []).join(", "));
+  set("r_skills", r.key_skills); set("r_project", r.notable_project);
+  set("r_bio", r.short_bio); set("r_sop", r.statement_of_purpose);
+  set("d_cv", d.cv_path); set("d_transcript", d.transcript_path);
+
+  const fields = new Set(t.fields || []);
+  document.querySelectorAll('input[name="t_field"]').forEach(cb => cb.checked = fields.has(cb.value));
+  const degs = new Set(t.degrees || []);
+  document.querySelectorAll('input[name="t_deg"]').forEach(cb => cb.checked = degs.has(cb.value));
+}
+
+async function saveProfileForm() {
+  const val = id => (document.getElementById(id)?.value || "").trim();
+  const fields = Array.from(document.querySelectorAll('input[name="t_field"]:checked')).map(x => x.value);
+  const degrees = Array.from(document.querySelectorAll('input[name="t_deg"]:checked')).map(x => x.value);
+  const topics = val("t_topics").split(",").map(x => x.trim()).filter(Boolean);
+
+  const updated = {
+    ...(STATE.profile || {}),
+    personal: {
+      ...(STATE.profile?.personal || {}),
+      first_name: val("p_first_name"), last_name: val("p_last_name"), email: val("p_email"),
+      phone: val("p_phone"), date_of_birth: val("p_dob"), nationality: val("p_nationality"),
+      country_of_residence: val("p_country"), city: val("p_city"), address: val("p_address"),
+      postal_code: val("p_postal"), linkedin: val("p_linkedin"), github_or_portfolio: val("p_portfolio"),
+    },
+    academics: {
+      ...(STATE.profile?.academics || {}),
+      current_degree: val("a_degree"), university: val("a_university"), major: val("a_major"),
+      gpa: val("a_gpa"), gpa_scale: val("a_scale") || "4.0", graduation_year: val("a_grad_year"),
+      english_test: val("a_eng_test") || "IELTS", english_score: val("a_eng_score"),
+      gre_score: val("a_gre"), mcat_or_medical_exam: val("a_mcat"),
+    },
+    targets: {
+      ...(STATE.profile?.targets || {}),
+      fields: fields.length ? fields : ["engineering", "medical"],
+      degrees: degrees.length ? degrees : ["bachelors", "masters", "phd", "medical_fellowship"],
+      countries_iso2: Array.from(selectedCountries),
+      research_topics: topics.length ? topics : ["biomedical AI medical imaging"],
+    },
+    research_profile: {
+      ...(STATE.profile?.research_profile || {}),
+      key_skills: val("r_skills"), notable_project: val("r_project"),
+      short_bio: val("r_bio"), statement_of_purpose: val("r_sop"),
+    },
+    documents: {
+      ...(STATE.profile?.documents || {}),
+      cv_path: val("d_cv"), transcript_path: val("d_transcript"),
+    }
+  };
+
+  setBusy(true, "Saving profile, updating Auto-Fill bookmarklet & regenerating professor emails...");
+  try {
+    const res = await api("/api/profile", {method: "POST", body: JSON.stringify(updated)});
+    STATE = res.state;
+    renderAll();
+    toast("Profile saved! All emails & autofill synced.");
+  } catch (err) {
+    toast("Save failed: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function runFullScan() {
+  setBusy(true, "Running full global scan across scholarships, OpenAlex professors, 35+ job sites & tasks...");
+  try {
+    const res = await api("/api/scan-all", {method: "POST", body: JSON.stringify({})});
+    STATE = res.state;
+    renderAll();
+    toast(`Global scan done! ${res.scholarships_found} scholarships · ${res.jobs_found} jobs · ${res.tasks_found} tasks.`);
+  } catch (err) {
+    toast("Scan error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function scanScholarshipsOnly() {
+  setBusy(true, "Refreshing Engineering & Medical scholarships worldwide...");
+  try {
+    const res = await api("/api/scan-scholarships", {method: "POST", body: JSON.stringify({check_live: true})});
+    STATE = res.state;
+    renderAll();
+    toast(`Found ${res.found} scholarships (${res.new_count} new)!`);
+  } catch (err) {
+    toast("Error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function findProfessorsNow() {
+  const topics = document.getElementById("profTopicsInput").value.trim();
+  if (!topics) { toast("Enter at least one research topic first!"); return; }
+  setBusy(true, `Searching OpenAlex for professors researching "${topics}" & writing custom emails...`);
+  try {
+    const res = await api("/api/find-professors", {
+      method: "POST",
+      body: JSON.stringify({topics, countries: Array.from(selectedCountries), max_per_topic: 6})
+    });
+    STATE = res.state;
+    renderAll();
+    toast(`Matched ${res.found} professors & generated custom emails!`);
+  } catch (err) {
+    toast("Professor search error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function quickJobSearch(term) {
+  document.getElementById("jobKeywordsInput").value = term;
+  findJobsNow();
+}
+
+async function findJobsNow() {
+  const keywords = document.getElementById("jobKeywordsInput").value.trim();
+  setBusy(true, keywords ? `Searching 35+ live job boards & portals for "${keywords}"...` : "Scanning live jobs across 35+ worldwide boards & portals...");
+  try {
+    const res = await api("/api/find-jobs", {
+      method: "POST",
+      body: JSON.stringify({keywords, remote_only: jobMode === "remote"})
+    });
+    STATE = res.state;
+    if (keywords && Array.isArray(res.results)) {
+      STATE.jobs = res.results;
+      jobTrack = "ALL";
+      document.querySelectorAll("#jobTrackPills .pill").forEach(x => x.classList.toggle("active", x.dataset.val === "ALL"));
+      document.getElementById("jobSearch").value = "";
+    }
+    renderAll();
+    toast(keywords ? `Found ${res.found} live jobs matching "${keywords}"!` : `Found ${res.found} live jobs (${res.new_count} new)!`);
+  } catch (err) {
+    toast("Job scan error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function quickTaskSearch(term) {
+  document.getElementById("taskKeywordsInput").value = term;
+  findTasksNow();
+}
+
+async function findTasksNow() {
+  const keywords = document.getElementById("taskKeywordsInput").value.trim();
+  setBusy(true, keywords ? `Searching paid tasks & bounties for "${keywords}"...` : "Scanning Freelancer.com, GitHub bounties, Devpost & 16 verified task platforms...");
+  try {
+    const res = await api("/api/find-tasks", {method: "POST", body: JSON.stringify({keywords})});
+    STATE = res.state;
+    if (keywords && Array.isArray(res.results)) {
+      STATE.tasks = res.results;
+      taskCat = "ALL";
+      document.querySelectorAll("#taskCatPills .pill").forEach(x => x.classList.toggle("active", x.dataset.val === "ALL"));
+      document.getElementById("taskSearch").value = "";
+    }
+    renderAll();
+    toast(`Found ${res.found} paid task-based opportunities!`);
+  } catch (err) {
+    toast("Task search error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function scanGrantsNow() {
+  const keywords = (document.getElementById("grantKeywordsInput")?.value || "").trim();
+  setBusy(true, keywords ? `Searching research grants & active labs for "${keywords}"...` : "Scanning NSF Awards, NIH RePORTER, OpenAlex Funders & 22 global fellowships...");
+  try {
+    const res = await api("/api/scan-grants", {method: "POST", body: JSON.stringify({keywords})});
+    STATE = res.state;
+    if (keywords && Array.isArray(res.results)) STATE.grants = res.results;
+    renderAll();
+    toast(`Found ${res.found} research grants & fellowships (${res.new_count} new)!`);
+  } catch (err) {
+    toast("Grant scan error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function startAsyncScan(kind) {
+  try {
+    const res = await api("/api/jobs/run", {method: "POST", body: JSON.stringify({kind})});
+    const runId = res.run_id;
+    toast(`Background ${kind} sweep started (${runId})...`);
+    const timer = setInterval(async () => {
+      try {
+        const poll = await api(`/api/jobs/run/${encodeURIComponent(runId)}`);
+        const r = poll.run || {};
+        if (r.status === "completed") {
+          clearInterval(timer);
+          await loadState();
+          toast(`Background ${kind} sweep finished: ${r.items_found} items (${r.new_items} new)!`);
+        } else if (r.status === "failed") {
+          clearInterval(timer);
+          toast(`Background sweep failed: ${r.error || 'Unknown error'}`);
+        }
+      } catch (e) {
+        clearInterval(timer);
+      }
+    }, 2500);
+  } catch (err) {
+    toast("Could not start background scan: " + err.message);
+  }
+}
+
+async function switchProfTemplate(fp, tpl) {
+  try {
+    const res = await api("/api/update-email", {method: "POST", body: JSON.stringify({fingerprint: fp, email_template: tpl, subject: "", body: ""})});
+    const p = (STATE.professors || []).find(x => x.fingerprint === fp);
+    if (p && res.professor) {
+      Object.assign(p, res.professor);
+      renderProfessors();
+      toast(`Switched email to ${tpl.replace("_", "/").toUpperCase()} template!`);
+    }
+  } catch (err) {
+    toast("Template switch failed: " + err.message);
+  }
+}
+
+function copyFollowup(fp, day) {
+  const p = (STATE.professors || []).find(x => x.fingerprint === fp);
+  if (!p) return;
+  const txt = day === 7 ? p.followup_day7 : p.followup_day14;
+  copyRaw(txt || "", `Day-${day} follow-up draft copied!`);
+}
+
+function quickConfSearch(term) {
+  const el = document.getElementById("confKeywordsInput");
+  if (el) el.value = term;
+  scanConferencesNow();
+}
+
+async function scanConferencesNow() {
+  const keywords = (document.getElementById("confKeywordsInput")?.value || "").trim();
+  setBusy(true, keywords ? `Searching worldwide conferences & seminars for "${keywords}"...` : "Scanning UN/ReliefWeb seminars, OpenAlex venues, Confs.tech & global summits...");
+  try {
+    const res = await api("/api/scan-conferences", {method: "POST", body: JSON.stringify({keywords})});
+    STATE = res.state;
+    if (keywords && Array.isArray(res.results)) STATE.conferences = res.results;
+    renderAll();
+    toast(`Found ${res.found} worldwide conferences & seminars (${res.new_count} new)!`);
+  } catch (err) {
+    toast("Conference scan error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function updateStatus(kind, fingerprint, status) {
+  try {
+    await api("/api/status", {method: "POST", body: JSON.stringify({kind, fingerprint, status})});
+    const arr = kind === "scholarship" ? STATE.scholarships : (kind === "job" ? STATE.jobs : (kind === "task" ? STATE.tasks : (kind === "grant" ? STATE.grants : (kind === "conference" ? STATE.conferences : STATE.professors))));
+    const item = (arr || []).find(x => x.fingerprint === fingerprint);
+    if (item) item.status = status;
+    renderAll();
+    toast("Status updated to " + status.replace("_", " ") + ".");
+  } catch (err) {
+    toast("Failed updating status: " + err.message);
+  }
+}
+
+async function saveEditedEmail(fp) {
+  const subject = document.getElementById("subj_" + fp).value;
+  const body = document.getElementById("body_" + fp).value;
+  try {
+    const res = await api("/api/update-email", {method: "POST", body: JSON.stringify({fingerprint: fp, subject, body})});
+    const p = STATE.professors.find(x => x.fingerprint === fp);
+    if (p && res.professor) {
+      Object.assign(p, res.professor);
+      const gm = document.getElementById("gmail_" + fp);
+      if (gm) gm.href = p.gmail_compose_url;
+    }
+    toast("Custom email & .eml draft saved!");
+  } catch (err) {
+    toast("Could not save edits: " + err.message);
+  }
+}
+
+function copyEmailDraft(fp) {
+  const subject = document.getElementById("subj_" + fp).value;
+  const body = document.getElementById("body_" + fp).value;
+  copyRaw(`Subject: ${subject}\n\n${body}`, "Full custom email copied!");
+}
+function copyAutofillScript() { copyRaw(STATE.autofill_js || "", "Auto-Fill script copied!"); }
+function copyRaw(txt, msg) { navigator.clipboard.writeText(txt || "").then(() => toast(msg)); }
+
+function quickAutofill(url) {
+  document.getElementById("autofillUrlInput").value = url;
+  switchView("autofill");
+  toast("Portal URL loaded in Auto-Filler!");
+}
+
+async function launchAutofillFromUI() {
+  const url = document.getElementById("autofillUrlInput").value.trim();
+  if (!url) { toast("Paste an application portal URL first!"); return; }
+  setBusy(true, "Launching safe assisted Auto-Fill...");
+  try {
+    const res = await api("/api/autofill", {method: "POST", body: JSON.stringify({url})});
+    const box = document.getElementById("autofillResult");
+    box.style.display = "block";
+    box.textContent = res.message;
+    toast("Portal opened! Review fields carefully before submitting.");
+  } catch (err) {
+    toast("Auto-fill error: " + err.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
+function wirePills(containerId, setter) {
+  document.querySelectorAll(`#${containerId} .pill[data-val]`).forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(`#${containerId} .pill[data-val]`).forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      setter(btn.dataset.val);
+    });
+  });
+}
+wirePills("schFieldPills", v => { schField = v; renderScholarships(); });
+wirePills("schFundPills", v => { schFund = v; renderScholarships(); });
+wirePills("schDegPills", v => { schDeg = v; renderScholarships(); });
+wirePills("schStatusPills", v => { schStatus = v; renderScholarships(); });
+wirePills("schDatePills", v => { schDateDays = v; renderScholarships(); });
+wirePills("profTrackPills", v => { profTrack = v; renderProfessors(); });
+wirePills("profDatePills", v => { profDateMode = v; renderProfessors(); });
+wirePills("grantFieldPills", v => { grantField = v; renderGrants(); });
+wirePills("grantStatusPills", v => { grantStatus = v; renderGrants(); });
+wirePills("grantDatePills", v => { grantDateDays = v; renderGrants(); });
+wirePills("confFieldPills", v => { confField = v; renderConferences(); });
+wirePills("confTypePills", v => { confType = v; renderConferences(); });
+wirePills("confFormatPills", v => { confFormat = v; renderConferences(); });
+wirePills("confStatusPills", v => { confStatus = v; renderConferences(); });
+wirePills("confDatePills", v => { confDateDays = v; renderConferences(); });
+wirePills("jobTrackPills", v => { jobTrack = v; renderJobs(); });
+wirePills("jobModePills", v => { jobMode = v; renderJobs(); });
+wirePills("jobStatusPills", v => { jobStatus = v; renderJobs(); });
+wirePills("jobDatePills", v => { jobDateDays = v; renderJobs(); });
+wirePills("taskCatPills", v => { taskCat = v; renderTasks(); });
+wirePills("taskStatusPills", v => { taskStatus = v; renderTasks(); });
+wirePills("taskDatePills", v => { taskDateDays = v; renderTasks(); });
+document.getElementById("schSearch").addEventListener("input", renderScholarships);
+document.getElementById("profSearch").addEventListener("input", renderProfessors);
+if (document.getElementById("grantSearch")) document.getElementById("grantSearch").addEventListener("input", renderGrants);
+if (document.getElementById("confSearch")) document.getElementById("confSearch").addEventListener("input", renderConferences);
+document.getElementById("jobSearch").addEventListener("input", renderJobs);
+document.getElementById("taskSearch").addEventListener("input", renderTasks);
+
+loadState();
+</script>
+</body>
+</html>
